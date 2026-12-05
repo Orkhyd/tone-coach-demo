@@ -28,7 +28,9 @@
 }
 
 .demo-status[data-state="ready"] {
-  opacity: 0.45;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms ease 2500ms, visibility 0s linear 3100ms;
 }
 
 .demo-status[data-state="error"] {
