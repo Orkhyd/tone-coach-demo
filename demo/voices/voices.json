@@ -1,0 +1,28 @@
+{
+  "female": {
+    "label": "Kokoro zf_002 (female)",
+    "license": "Apache-2.0",
+    "model": "Kokoro-82M v1.1-zh",
+    "profile": {
+      "f0_high_hz": 292.76,
+      "f0_low_hz": 169.1,
+      "f0_median_hz": 210.6,
+      "semitone_span": 9.5
+    },
+    "source": "https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh",
+    "speaker": "zf_002"
+  },
+  "male": {
+    "label": "Kokoro zm_010 (male)",
+    "license": "Apache-2.0",
+    "model": "Kokoro-82M v1.1-zh",
+    "profile": {
+      "f0_high_hz": 163.01,
+      "f0_low_hz": 78.29,
+      "f0_median_hz": 127.08,
+      "semitone_span": 12.7
+    },
+    "source": "https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh",
+    "speaker": "zm_010"
+  }
+}

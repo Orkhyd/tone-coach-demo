@@ -1,0 +1,22 @@
+{
+  "female": {
+    "engine": "kokoro",
+    "items": 131,
+    "mp3": "mono 24000 Hz 48k libmp3lame bitexact",
+    "render_sample_rate": 24000,
+    "revision": "01e7505bd6a7a2ac4975463114c3a7650a9f7218",
+    "speaker": "zf_002",
+    "speed": 0.88,
+    "variant": "plain"
+  },
+  "male": {
+    "engine": "kokoro",
+    "items": 131,
+    "mp3": "mono 24000 Hz 48k libmp3lame bitexact",
+    "render_sample_rate": 24000,
+    "revision": "01e7505bd6a7a2ac4975463114c3a7650a9f7218",
+    "speaker": "zm_010",
+    "speed": 0.88,
+    "variant": "plain"
+  }
+}

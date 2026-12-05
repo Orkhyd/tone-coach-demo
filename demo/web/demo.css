@@ -1,0 +1,37 @@
+.tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tabs .tab:nth-child(n) {
+  grid-column: auto;
+}
+
+@media (max-width: 599px) {
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.demo-status {
+  position: fixed;
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #111827;
+  color: #f9fafb;
+  font: 11px/1.4 system-ui, sans-serif;
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+
+.demo-status[data-state="ready"] {
+  opacity: 0.45;
+}
+
+.demo-status[data-state="error"] {
+  background: #7f1d1d;
+  opacity: 1;
+}

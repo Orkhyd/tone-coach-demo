@@ -1,0 +1,22 @@
+Tone Coach demo voices: generated offline, shipped as static audio.
+No audio is synthesised at runtime and no online TTS service was used.
+
+[female] Kokoro zf_002 (female)
+  model:    Kokoro-82M v1.1-zh
+  licence:  Apache-2.0
+  source:   https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+  revision: 01e7505bd6a7a2ac4975463114c3a7650a9f7218
+  speaker:  zf_002
+  speed:    0.88
+  text:     hanzi
+  encoding: mono 24000 Hz 48k libmp3lame bitexact
+
+[male] Kokoro zm_010 (male)
+  model:    Kokoro-82M v1.1-zh
+  licence:  Apache-2.0
+  source:   https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+  revision: 01e7505bd6a7a2ac4975463114c3a7650a9f7218
+  speaker:  zm_010
+  speed:    0.88
+  text:     hanzi
+  encoding: mono 24000 Hz 48k libmp3lame bitexact

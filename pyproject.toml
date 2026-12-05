@@ -1,0 +1,51 @@
+[project]
+name = "tone-coach"
+version = "0.1.0"
+description = "Local Mandarin tone coach: pitch tracking, tone-pair scoring and native TTS references"
+requires-python = ">=3.14"
+dependencies = [
+    "anthropic>=2.16.0",
+    "edge-tts>=7.4.2",
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "praat-parselmouth>=0.4.7",
+    "pypinyin>=0.55.0",
+    "python-multipart>=0.0.34",
+    "scipy>=1.18.1",
+    "sherpa-onnx>=2.0.3",
+    "soundfile>=0.14.0",
+    "uvicorn>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "torch>=2.15.0",
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+extend-exclude = [".claude", ".agents"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pyright]
+include = ["tone_coach", "tests", "scripts"]
+exclude = [".claude", ".agents", ".venv", "**/__pycache__"]
+pythonVersion = "3.14"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "standard"
+extraPaths = ["demo", "demo/engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning:pypinyin"]
