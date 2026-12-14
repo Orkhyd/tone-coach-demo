@@ -21,7 +21,10 @@ function blindActive() {
 }
 
 function blindSetFlag(value) {
-  if (els.stage) els.stage.dataset.blind = value;
+  if (els.stage) {
+    els.stage.dataset.blind = value;
+    els.stage.setAttribute("aria-labelledby", value === "hidden" ? "blind-heading" : "word-hanzi");
+  }
   if (document.body) document.body.dataset.blind = value;
   if (els.record) els.record.inert = value === "hidden";
   const rail = document.querySelector ? document.querySelector(".rail") : null;
@@ -81,22 +84,17 @@ function blindRowMarkup(item, index) {
   return `<div class="blind-row" role="radiogroup" aria-labelledby="blind-label-${index}"><span class="blind-row-label" id="blind-label-${index}">${blindOrdinal(index)} syllable</span><div class="blind-choices" data-count="${options.length}">${choices}</div></div>`;
 }
 
-function blindSlotsMarkup(item) {
-  return `<div class="blind-slots" aria-hidden="true">${item.syllables.map(() => `<span class="blind-slot"></span>`).join("")}</div>`;
-}
-
 function blindQuizMarkup(item) {
   return `
-    ${blindSlotsMarkup(item)}
-    <h2 class="blind-heading">what did you hear?</h2>
+    <h2 class="blind-heading" id="blind-heading">Which tones did you hear?</h2>
     <button type="button" class="key blind-replay" data-action="replay">
       <svg class="icon" aria-hidden="true"><use href="#icon-speaker"/></svg>
       <span>play again</span>
     </button>
     <div class="blind-rows">${item.syllables.map((_, index) => blindRowMarkup(item, index)).join("")}</div>
     <div class="blind-actions">
-      <button type="button" class="key key-primary blind-check" data-action="check" disabled>check</button>
-      <button type="button" class="key key-ghost" data-action="exit">exit listen first</button>
+      <button type="button" class="key key-primary blind-check" data-action="check" disabled>Check tones</button>
+      <button type="button" class="key key-ghost" data-action="exit">Exit listen first</button>
     </div>
   `;
 }
@@ -180,7 +178,7 @@ function blindRevealMarkup(item, answers) {
         <svg class="icon blind-speak-icon" aria-hidden="true"><use href="#icon-mic"/></svg>
         <span class="blind-speak-label">now speak it</span>
       </button>
-      <button type="button" class="key key-ghost" data-action="exit">exit listen first</button>
+      <button type="button" class="key key-ghost" data-action="exit">Exit listen first</button>
     </div>
   `;
 }
@@ -303,7 +301,7 @@ function blindOnKeydown(event) {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   const target = event.target;
   const isRadio = Boolean(target.closest && target.closest("[role=radio]"));
-  const isButton = Boolean(target.closest && target.closest("button"));
+  if ((event.code === "Space" || event.key === "Enter") && !isRadio && isActivationTarget(target)) return;
   if (event.code === "Space") {
     event.preventDefault();
     event.stopPropagation();
@@ -311,7 +309,6 @@ function blindOnKeydown(event) {
     return;
   }
   if (event.key === "Enter") {
-    if (isButton && !isRadio) return;
     event.preventDefault();
     blindCheck();
     return;

@@ -15,14 +15,17 @@ const CHAO_VIEW = { low: 0.5, high: 5.5 };
 const MATRIX_ROWS = [1, 2, 3, 4];
 const MATRIX_COLUMNS = [1, 2, 3, 4, 5];
 const DEFAULT_ITEM_ID = "pair-3-3";
-const MODULE_INITS = ["syncInit", "humInit", "blindInit", "duelsInit", "packsInit", "insightsInit", "sprintInit", "scenariosInit", "progressInit", "shadowInit", "testsetInit"];
+const MODULE_INITS = ["shellInit", "syncInit", "humInit", "blindInit", "duelsInit", "packsInit", "insightsInit", "sprintInit", "scenariosInit", "progressInit", "shadowInit", "testsetInit", "todayInit"];
 
-const CAPTURE_WORKLET_URL = "static/capture-worklet.js?v=7";
+const CAPTURE_WORKLET_URL = "static/capture-worklet.js?v=9";
+const RAW_MIC = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
+const BLUETOOTH_INPUT = /bluetooth/i;
+const NON_BLUETOOTH_INPUTS = [/wired headset/i, /usb audio/i, /earpiece/i, /speakerphone/i];
 const CHAO_LEVEL_NAMES = { 5: "high", 4: "mid-high", 3: "mid", 2: "mid-low", 1: "low" };
 const TONE_NAMES = { 1: "high level", 2: "rising", 3: "low dipping", 4: "falling", 5: "neutral" };
 
 const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-const stackedLayoutQuery = window.matchMedia("(max-width: 1079px)");
+const coarsePointerQuery = window.matchMedia("(pointer: coarse)");
 
 const els = {};
 
@@ -288,8 +291,8 @@ function cacheElements() {
     "calibration-close", "calibration-start", "calibration-start-label", "calibration-reset", "calibration-current",
     "sweep-hz", "sweep-range", "sweep-needle", "sweep-progress-bar", "sweep-readout", "range-readout",
     "calibration-note", "calibration-error", "toast", "word-variants", "play-hum", "blind-start", "blind-panel",
-    "sprint-bar", "sprint-open", "drift-nudge", "duel-stage", "stats-open", "stats-chip-streak", "stats-chip-label",
-    "insights-dialog", "insights-close", "insights-body", "list-duels", "pack-chips", "pack-description", "list-packs",
+    "sprint-bar", "drift-nudge", "duel-stage", "stats-open", "stats-chip-streak", "stats-chip-label",
+    "insights-body", "list-duels", "pack-chips", "pack-description", "list-packs",
     "sandbox-pin", "saved-custom-list",
   ];
   ids.forEach((id) => {
@@ -402,13 +405,43 @@ async function createCaptureNode(context, chunks) {
   return node;
 }
 
+async function nonBluetoothMicId() {
+  if (typeof navigator.mediaDevices.enumerateDevices !== "function") return null;
+  const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+  const inputs = devices.filter((device) => device.kind === "audioinput" && device.label);
+  if (!inputs.some((device) => BLUETOOTH_INPUT.test(device.label))) return null;
+  for (const pattern of NON_BLUETOOTH_INPUTS) {
+    const match = inputs.find((device) => pattern.test(device.label));
+    if (match) return match.deviceId;
+  }
+  return null;
+}
+
+async function requestMic(deviceId) {
+  if (deviceId) {
+    const stream = await navigator.mediaDevices
+      .getUserMedia({ audio: { ...RAW_MIC, deviceId: { exact: deviceId } } })
+      .catch(() => null);
+    if (stream) return stream;
+  }
+  return navigator.mediaDevices.getUserMedia({ audio: { ...RAW_MIC } });
+}
+
+async function openMicStream() {
+  const chosen = await nonBluetoothMicId();
+  const stream = await requestMic(chosen);
+  if (chosen) return stream;
+  const granted = await nonBluetoothMicId();
+  if (!granted) return stream;
+  stream.getTracks().forEach((track) => track.stop());
+  return requestMic(granted);
+}
+
 async function openCapture(onFrame) {
   const context = createAudioContext();
   let stream = null;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
-    });
+    stream = await openMicStream();
     if (context.state !== "running") context.resume().catch(() => {});
     return await startCapture(context, stream, onFrame);
   } catch (error) {
@@ -908,7 +941,7 @@ function drawLiveRibbon() {
   const geometry = scopeGeometry(width, height);
   const styles = getComputedStyle(document.documentElement);
   const ink = styles.getPropertyValue("--live-ink").trim() || "white";
-  const accent = styles.getPropertyValue("--cinnabar").trim() || "red";
+  const accent = styles.getPropertyValue("--vinyl").trim() || "red";
   const points = take.points;
   const xOf = (seconds) => geometry.left + (seconds / take.windowSeconds) * geometry.plotWidth;
   context.clearRect(0, 0, width, height);
@@ -945,7 +978,7 @@ function drawLiveRibbon() {
       context.arc(headX, headY, 5, 0, Math.PI * 2);
       context.fill();
       context.fillStyle = ink;
-      context.font = "600 12px Archivo, sans-serif";
+      context.font = "600 12px \"Red Hat Mono\", ui-monospace, monospace";
       context.textAlign = headX > width - 80 ? "right" : "left";
       context.fillText(`${Math.round(head.hz)} Hz`, headX + (context.textAlign === "right" ? -10 : 10), headY - 10);
     }
@@ -963,10 +996,10 @@ function setRecordUi(phase) {
   els.record.setAttribute("aria-pressed", String(recording));
   els.record.dataset.busy = String(phase === "analyzing" || phase === "starting");
   els.record.disabled = phase === "analyzing" || phase === "unavailable" || !state.current;
-  els.recordLabel.textContent = recording ? "Stop recording" : "Record";
+  els.recordLabel.textContent = recording ? "Stop" : "Record";
   const idleStatus = state.analysis
     ? `scored ${Math.round(state.analysis.overall_score ?? 0)} · record again`
-    : "hold space or tap to record";
+    : recordHint();
   const status = {
     idle: idleStatus,
     starting: "opening microphone…",
@@ -995,6 +1028,29 @@ function onLiveFrame(reading, session) {
   els.recordTimer.textContent = `${reading.elapsed.toFixed(1)} s`;
   drawLiveRibbon();
   if (reading.elapsed >= MAX_TAKE_SECONDS) finishTake();
+}
+
+function recordHint() {
+  return coarsePointerQuery.matches ? "hold or tap to record" : "hold space or tap to record";
+}
+
+function practiceShown() {
+  const shown = callModule("shellPracticeShown");
+  return shown === undefined ? true : Boolean(shown);
+}
+
+function bringResultIntoView() {
+  const transport = document.getElementById("transport");
+  const scope = document.getElementById("scope");
+  const summary = els.verdictBody && els.verdictBody.querySelector ? els.verdictBody.querySelector(".verdict-summary") : null;
+  if (!transport || !scope || !summary || typeof window.getComputedStyle !== "function") return;
+  if (window.getComputedStyle(transport).position !== "fixed") return;
+  if (summary.getBoundingClientRect().bottom <= transport.getBoundingClientRect().top) return;
+  scope.scrollIntoView({ block: "start", behavior: reduceMotionQuery.matches ? "auto" : "smooth" });
+}
+
+function revealStage() {
+  if (!practiceShown()) callModule("shellShow", "practice", { push: true });
 }
 
 function pressStart() {
@@ -1131,6 +1187,7 @@ async function analyzeTake(blob) {
     renderVerdict();
     renderScope({ animate: true });
     refreshRailMastery();
+    bringResultIntoView();
     emitHook("analysis", { item, result, custom: Boolean(state.custom && state.custom.item === item) });
   } catch (error) {
     if (state.current !== item) return;
@@ -1253,6 +1310,7 @@ function renderWord() {
   const item = state.current;
   els.wordPlate.setAttribute("aria-busy", "false");
   els.wordHanzi.textContent = item.hanzi || spokenPinyin(item);
+  els.wordPlate.dataset.multi = String(item.syllables.length >= 3);
   els.wordPlate.dataset.long = String(item.syllables.length >= SCOPE_LONG_FROM);
   const changed = hasSandhi(item);
   let pinyin = "";
@@ -1260,7 +1318,6 @@ function renderWord() {
     pinyin += `<span class="pinyin-written"><span class="visually-hidden">written</span><s>${escapeHtml(lexicalPinyin(item))}</s><span class="pinyin-arrow" aria-hidden="true">→</span><span class="visually-hidden">said</span></span>`;
   }
   pinyin += `<span class="pinyin-said">${item.syllables.map(syllableMarkup).join("")}</span>`;
-  if (changed) pinyin += `<span class="badge badge-sandhi">tone sandhi</span>`;
   els.wordPinyin.innerHTML = pinyin;
   els.wordGloss.textContent = item.english || "";
   els.wordTip.textContent = item.tip || "";
@@ -1420,7 +1477,7 @@ function pairSummary(pairKey) {
     return {
       ema: Math.round(server.ema),
       attempts: server.attempts || 0,
-      tried: server.tried_words ?? 0,
+      tried: server.items_tried ?? server.tried_words ?? 0,
       total: server.total_words ?? group.length,
     };
   }
@@ -1451,17 +1508,15 @@ function renderMatrix() {
       if (!item) return `<div class="matrix-slot" role="gridcell"></div>`;
       return `<div class="matrix-slot" role="gridcell">${matrixCellMarkup(item)}</div>`;
     }).join("");
-    return `<div class="matrix-row" role="row"><div class="matrix-axis" role="rowheader">${toneLetterSvg(first, "canonical")}<span>T${first}</span></div>${cells}</div>`;
+    return `<div class="matrix-row" role="row" data-first="${first}"><div class="matrix-axis" role="rowheader">${toneLetterSvg(first, "canonical")}<span>T${first}</span><span class="matrix-axis-name">${escapeHtml(TONE_NAMES[first])} first</span></div>${cells}</div>`;
   }).join("");
-  els.matrix.innerHTML = `<div class="matrix-row" role="row"><div class="matrix-axis matrix-corner" role="columnheader"><span class="visually-hidden">first tone, second tone</span><span aria-hidden="true">1st╲2nd</span></div>${header}</div>${rows}`;
+  els.matrix.innerHTML = `<div class="matrix-row matrix-head" role="row"><div class="matrix-axis matrix-corner" role="columnheader"><span class="visually-hidden">first tone, second tone</span><span aria-hidden="true">1st / 2nd</span></div>${header}</div>${rows}`;
   syncRovingFocus();
 }
 
 function matrixCellMarkup(item) {
   const summary = pairSummary(item.pair_key);
   const level = summary.ema === null ? "untried" : statusForScore(summary.ema);
-  const amount = summary.ema === null ? 0 : clamp(22 + summary.attempts * 4, 22, 52);
-  const style = amount ? ` style="--tint-amount:${amount}%"` : "";
   const sandhiMark = pairGroup(item.pair_key).some(hasSandhi) ? `<span class="matrix-sandhi-mark" aria-hidden="true"></span>` : "";
   const coverage = summary.total > 1
     ? `<span class="matrix-coverage" aria-hidden="true">${Array.from({ length: summary.total }, (_, index) => `<i data-on="${index < summary.tried}"></i>`).join("")}</span>`
@@ -1470,10 +1525,12 @@ function matrixCellMarkup(item) {
     ? "not tried yet"
     : `running score ${summary.ema} across ${summary.tried} of ${summary.total} words, ${summary.attempts} ${summary.attempts === 1 ? "take" : "takes"}`;
   const current = state.current?.pair_key === item.pair_key && state.current?.category === item.category && state.custom?.item !== state.current;
-  return `<button class="matrix-cell" type="button" tabindex="-1" data-item-id="${escapeHtml(item.id)}" data-pair-key="${escapeHtml(item.pair_key)}" data-mastery="${level}" data-current="${current}"${style} aria-label="${escapeHtml(`Tones ${pairLabel(item.pair_key)}: ${item.hanzi} ${spokenPinyin(item)}, ${item.english}${hasSandhi(item) ? ", tone sandhi" : ""}. ${label}`)}">
-    ${sandhiMark}<span class="matrix-score" aria-hidden="true">${summary.ema ?? ""}</span>
+  return `<button class="matrix-cell" type="button" tabindex="-1" data-item-id="${escapeHtml(item.id)}" data-pair-key="${escapeHtml(item.pair_key)}" data-mastery="${level}" data-current="${current}" aria-label="${escapeHtml(`Tones ${pairLabel(item.pair_key)}: ${item.hanzi} ${spokenPinyin(item)}, ${item.english}${hasSandhi(item) ? ", tone sandhi" : ""}. ${label}`)}">
+    ${sandhiMark}<span class="matrix-pair" aria-hidden="true">${escapeHtml(pairLabel(item.pair_key))}</span>
+    <span class="matrix-score" aria-hidden="true">${summary.ema ?? "–"}</span>
     <span class="matrix-han" lang="zh-Hans">${escapeHtml(item.hanzi)}</span>
     <span class="matrix-pinyin">${escapeHtml(spokenPinyin(item))}</span>
+    <span class="matrix-gloss">${escapeHtml(item.english)}</span>
     ${coverage}
   </button>`;
 }
@@ -1590,9 +1647,7 @@ function selectItem(item, { reveal = false } = {}) {
   loadReference(item);
   renderScope();
   updateTransport();
-  if (reveal && stackedLayoutQuery.matches) {
-    els.stage.scrollIntoView({ behavior: reduceMotionQuery.matches ? "auto" : "smooth", block: "start" });
-  }
+  if (reveal) revealStage();
   emitHook("select", { item, custom: isCustom });
 }
 
@@ -1684,6 +1739,7 @@ function onMatrixKeydown(event) {
   const [rowDelta, columnDelta] = moves[event.key];
   const nextFirst = clamp(first + rowDelta, 1, 4);
   const nextSecond = clamp(second + columnDelta, 1, 5);
+  if (nextFirst !== first) callModule("todaySetSection", nextFirst);
   const target = els.matrix.querySelector(`.matrix-cell[data-pair-key="${nextFirst}-${nextSecond}"]`);
   if (!target) return;
   els.matrix.querySelectorAll(".matrix-cell").forEach((node) => {
@@ -1960,7 +2016,7 @@ function callModule(name, ...args) {
 }
 
 function onGlobalKeydown(event) {
-  if (anyDialogOpen() || isTypingTarget(event.target) || callModule("shadowBusy")) return;
+  if (!practiceShown() || anyDialogOpen() || isTypingTarget(event.target) || callModule("shadowBusy")) return;
   if (event.code === "Space") {
     if (isActivationTarget(event.target)) return;
     event.preventDefault();
@@ -2090,7 +2146,7 @@ function bindEvents() {
       els.sandboxPinyin.focus();
       return;
     }
-    if (stackedLayoutQuery.matches) els.stage.scrollIntoView({ behavior: reduceMotionQuery.matches ? "auto" : "smooth", block: "start" });
+    revealStage();
     els.record.focus({ preventScroll: true });
   });
   document.querySelectorAll(".sandbox-examples .chip").forEach((chip) => {

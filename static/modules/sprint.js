@@ -132,11 +132,11 @@ function sprintRunMarkup() {
   const total = sprintState.steps.length;
   const between = sprintState.phase === "between";
   const last = sprintState.index >= total - 1;
-  const reason = step.reason ? `<span class="badge sprint-reason">${escapeHtml(String(step.reason))}</span>` : "";
+  const reason = step.reason ? `<span class="sprint-reason">${escapeHtml(String(step.reason))}</span>` : "";
   const mode = sprintModes[step.mode] || "speak";
   const lead = between
     ? `<button class="key key-primary sprint-next" type="button" id="sprint-next" data-sprint="next"><span>${last ? "finish" : "next"}</span><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button>`
-    : `<button class="key key-ghost" type="button" data-sprint="skip">skip</button>`;
+    : `<button class="key key-ghost" type="button" data-sprint="skip">Skip</button>`;
   return `<div class="sprint-run">
     <div class="sprint-line">
       <span class="sprint-title">${escapeHtml(sprintState.title)}</span>
@@ -144,9 +144,9 @@ function sprintRunMarkup() {
       <span class="sprint-count">${sprintState.index + 1} / ${total}</span>
     </div>
     <div class="sprint-step">
-      <p class="sprint-step-text" role="status">${reason}<span class="sprint-mode">${escapeHtml(mode)}</span></p>
+      <p class="sprint-step-text" role="status"><span class="sprint-mode">${escapeHtml(mode)}</span>${reason}</p>
       <div class="sprint-actions">
-        <button class="key key-ghost" type="button" data-sprint="end">end sprint</button>
+        <button class="key key-ghost" type="button" data-sprint="end">End sprint</button>
         ${lead}
       </div>
     </div>
@@ -233,6 +233,7 @@ function sprintStartSpeak(item) {
 
 function sprintBeginStep() {
   sprintClearTimer();
+  callModule("shellScroll", 0);
   sprintState.token += 1;
   const token = sprintState.token;
   sprintState.phase = "step";
@@ -277,6 +278,7 @@ function sprintAdvance() {
 }
 
 function sprintFinish() {
+  callModule("shellScroll", 0);
   sprintState.token += 1;
   sprintState.phase = "summary";
   sprintState.awaitItem = null;
@@ -315,6 +317,7 @@ function sprintRun(steps, { title = "daily 10" } = {}) {
   sprintHaltModes();
   Object.assign(sprintState, { active: true, phase: "step", title, steps: plan, index: 0, results: [], awaitItem: null });
   els.stage.dataset.sprint = "on";
+  revealStage();
   sprintBeginStep();
 }
 
@@ -369,12 +372,16 @@ function sprintOnBarClick(event) {
   const action = button.dataset.sprint;
   if (action === "next") sprintAdvance();
   else if (action === "skip") sprintSkip();
-  else if (action === "end" || action === "close") sprintStop();
+  else if (action === "end") sprintStop();
+  else if (action === "close") {
+    sprintStop();
+    callModule("shellBack");
+  }
   else if (action === "again") sprintStart();
 }
 
 function sprintOnKeydown(event) {
-  if (!sprintState.active || sprintState.phase !== "between") return;
+  if (!sprintState.active || sprintState.phase !== "between" || !practiceShown()) return;
   if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
   if (event.key !== "ArrowRight" && event.key !== "Enter") return;
   if (anyDialogOpen() || isTypingTarget(event.target)) return;
@@ -387,7 +394,6 @@ function sprintOnKeydown(event) {
 }
 
 function sprintInit() {
-  if (els.sprintOpen) els.sprintOpen.addEventListener("click", sprintStart);
   if (els.sprintBar) els.sprintBar.addEventListener("click", sprintOnBarClick);
   document.addEventListener("keydown", sprintOnKeydown, true);
   onHook("analysis", sprintOnAnalysis);

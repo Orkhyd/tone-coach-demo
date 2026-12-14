@@ -56,6 +56,12 @@ STATIC_SUBSTITUTIONS: dict[str, tuple[tuple[str, str], ...]] = {
     "modules/insights.js": (
         ("offline · stats kept in this browser until Tower is reachable", "stats are kept in this browser only"),
     ),
+    "modules/today.js": (
+        (
+            'title: "Offline", note: "Takes are kept in this browser until Tower answers"',
+            'title: "Saved in this browser", note: "Reset clears your practice history and settings"',
+        ),
+    ),
     "modules/duels.js": (("Contrast duels arrive with the Tower curriculum update.", "No contrast duels to show."),),
     "modules/sync.js": (
         ("Tower did not answer. Changes stay on this device for now.", "Changes stay on this device."),
@@ -70,8 +76,8 @@ INDEX_REMOVALS: tuple[tuple[str, str], ...] = (
         '      <button class="tab" role="tab" type="button" id="tab-packs" aria-controls="panel-packs" aria-selected="false" tabindex="-1" data-tab="packs">packs</button>\n',
     ),
     (
-        "tab talk",
-        '      <button class="tab" role="tab" type="button" id="tab-talk" aria-controls="panel-talk" aria-selected="false" tabindex="-1" data-tab="talk">talk</button>\n',
+        "talk nav",
+        '    <a class="tabbar-link" href="#talk" data-nav="talk">\n      <svg class="icon" aria-hidden="true"><use href="#icon-talk"/></svg>\n      <span>Talk</span>\n    </a>\n',
     ),
     (
         "tab sandbox",
@@ -79,7 +85,7 @@ INDEX_REMOVALS: tuple[tuple[str, str], ...] = (
     ),
     (
         "hum key",
-        '          <button class="key key-hum" id="play-hum" type="button" aria-keyshortcuts="H" aria-label="Hum the pure target pitch" disabled>\n            <svg class="icon" aria-hidden="true"><use href="#icon-hum"/></svg>\n            <span class="key-hum-label">hum</span>\n          </button>\n',
+        '        <button class="key key-hum" id="play-hum" type="button" aria-keyshortcuts="H" aria-label="Hum the pure target pitch" disabled>\n          <svg class="icon" aria-hidden="true"><use href="#icon-hum"/></svg>\n          <span class="key-hum-label">hum</span>\n        </button>\n',
     ),
     ("hum legend", "      <span><kbd>h</kbd> hum</span>\n"),
 )
@@ -92,10 +98,10 @@ TESTSET_DIALOG_END = "</dialog>\n\n"
 FONT_TAGS = (
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Noto+Serif+SC:wght@500;600;700;900&display=swap">\n'
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap">\n'
 )
-STYLES_LINK = '<link rel="stylesheet" href="/static/styles.css?v=7">\n'
-FIRST_MODULE_SCRIPT = '<script defer src="/static/modules/sync.js?v=7"></script>\n'
+STYLES_LINK = '<link rel="stylesheet" href="/static/surfaces.css?v=9">\n'
+FIRST_MODULE_SCRIPT = '<script defer src="/static/modules/sync.js?v=9"></script>\n'
 CHARSET_META = '<meta charset="utf-8">\n'
 VOICE_LABELS = (
     ("female", '<span lang="zh-Hans" class="voice-han">女</span> Xiaoxiao</span>'),
@@ -201,7 +207,7 @@ def rewrite_index(source: str, base: str, voices: dict[str, Any]) -> str:
     )
     for module in OMITTED_MODULES:
         page = replace_once(
-            page, f'<script defer src="/static/modules/{module}.js?v=7"></script>\n', "", f"script {module}"
+            page, f'<script defer src="/static/modules/{module}.js?v=9"></script>\n', "", f"script {module}"
         )
     for label, block in INDEX_REMOVALS:
         page = replace_once(page, block, "", label)

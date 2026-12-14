@@ -23,7 +23,6 @@ SOURCES = {
     "noto-serif-sc-OFL.txt": ("notoserifsc/OFL.txt", "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"),
 }
 
-IN_SCOPE_CATEGORIES = frozenset({"single", "pair", "sandhi", "duel"})
 CJK_RE = re.compile("[㐀-䶿一-鿿豈-﫿]")
 TEXT_SUFFIXES = (".html", ".js", ".css")
 PINYIN_LETTERS = "āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü" + "ĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛÜ"
@@ -42,11 +41,13 @@ def static_text(static_dir: Path) -> str:
 
 def curriculum_text() -> str:
     from tone_coach.curriculum import get_curriculum, get_duels, get_packs
+    from tone_coach.scenarios import SCENARIOS
 
     parts: list[str] = []
     for item in get_curriculum():
-        if item.category in IN_SCOPE_CATEGORIES:
-            parts.extend(str(value) for value in asdict(item).values())
+        parts.extend(str(value) for value in asdict(item).values())
+    for scenario in SCENARIOS:
+        parts.append(str(asdict(scenario)))
     for duel in get_duels():
         parts.extend(str(value) for value in asdict(duel).values())
     for pack in get_packs():

@@ -188,7 +188,7 @@ function talkRenderList() {
   if (talkEls.hint) {
     talkEls.hint.textContent = talkData.status === "ready" && !talkData.asr
       ? "Speech recognition is off on this server. After each take you pick which reply you said, and it is scored on that line."
-      : "Play a short scene. Answer out loud in Mandarin to what the other person says.";
+      : "Choose a scene and reply out loud in Mandarin.";
   }
   if (talkEls.free) {
     talkEls.free.hidden = !talkData.tutor.available;
@@ -342,14 +342,16 @@ function talkOnSelect() {
 }
 
 function talkOnPrefs() {
-  if (talkActive() && state.prefs.tab !== "talk") talkStop({ restore: true });
   if (talkData.status === "ready" && talkData.voice !== state.prefs.voice && !talkData.loading) {
     talkLoadScenarios().then(talkRefreshMatchedReference);
   }
-  if (state.prefs.tab === "talk") {
-    if (talkData.status === "error" && !talkData.loading) talkLoadScenarios();
-    talkRefreshTutor();
-  }
+}
+
+function talkOnView({ name }) {
+  if (talkActive() && name !== "practice") talkStop({ restore: true });
+  if (name !== "talk") return;
+  if (talkData.status === "error" && !talkData.loading) talkLoadScenarios();
+  talkRefreshTutor();
 }
 
 async function talkFetchReference(item) {
@@ -790,9 +792,7 @@ function talkOnListClick(event) {
   }
   const row = event.target.closest("[data-scenario-id]");
   if (!row) return;
-  if (talkStart(row.dataset.scenarioId) && stackedLayoutQuery.matches) {
-    els.stage.scrollIntoView({ behavior: reduceMotionQuery.matches ? "auto" : "smooth", block: "start" });
-  }
+  if (talkStart(row.dataset.scenarioId)) revealStage();
 }
 
 function talkOnStageClick(event) {
@@ -840,6 +840,7 @@ function scenariosInit() {
   talkEls.freeInput.addEventListener("change", talkOnFreeChange);
   onHook("select", talkOnSelect);
   onHook("prefs", talkOnPrefs);
+  onHook("view", talkOnView);
   onHook("curriculum", talkRenderList);
   talkRenderList();
   talkLoadScenarios();

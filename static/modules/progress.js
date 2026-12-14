@@ -6,8 +6,8 @@ const progressConfig = {
   plotHeight: 40,
   plotPad: 4,
   ranges: [
-    { id: "daily", label: "daily", window: "the last 30 days", unit: "days", key: "daily" },
-    { id: "weekly", label: "weekly", window: "the last 12 weeks", unit: "weeks", key: "weekly" },
+    { id: "daily", label: "Daily", window: "the last 30 days", unit: "days", key: "daily" },
+    { id: "weekly", label: "Weekly", window: "the last 12 weeks", unit: "weeks", key: "weekly" },
   ],
   series: [
     { id: "t1", name: "tone 1 accuracy", short: "T1", tone: 1, percent: true },
@@ -150,7 +150,7 @@ function progressTableMarkup(buckets, range) {
     const cells = progressConfig.series.map((series) => `<td>${progressFormat(progressValue(bucket, series), series)}</td>`).join("");
     return `<tr><th scope="row">${escapeHtml(progressDateLabel(bucket.start, weekly))}</th>${cells}</tr>`;
   }).join("");
-  return `<details class="progress-table"><summary>values as a table</summary><div class="progress-table-scroll"><table><caption class="visually-hidden">Progress values for ${escapeHtml(range.window)}</caption><thead>${head}</thead><tbody>${rows}</tbody></table></div></details>`;
+  return `<details class="progress-table"><summary>Show values as a table</summary><div class="progress-table-scroll"><table><caption class="visually-hidden">Progress values for ${escapeHtml(range.window)}</caption><thead>${head}</thead><tbody>${rows}</tbody></table></div></details>`;
 }
 
 function progressSwitchMarkup() {
@@ -168,7 +168,7 @@ function progressBodyMarkup() {
   }
   const buckets = progressBuckets();
   if (!buckets.length || !progressHasData(buckets)) {
-    return `<p class="insights-empty">No takes in ${escapeHtml(progressRange().window)} yet. Record a few takes and the curves appear here.</p>`;
+    return `<p class="insights-empty">No takes in ${escapeHtml(progressRange().window)}.</p>`;
   }
   const range = progressRange();
   const rows = progressConfig.series.map((series) => progressRowMarkup(series, buckets, range)).join("");
@@ -178,13 +178,13 @@ function progressBodyMarkup() {
       ${progressAxisMarkup(buckets, range)}
       <span class="progress-cross" aria-hidden="true" hidden></span>
     </div>
-    <p class="insights-legend">tone accuracy, one shared 0–100 % scale · gaps mean no data</p>
+    <p class="insights-legend">Tone accuracy runs from 0 to 100%. Gaps mean no data.</p>
     ${progressTableMarkup(buckets, range)}`;
 }
 
 function progressSectionMarkup() {
   return `<section class="insights-section progress-section" aria-labelledby="progress-title" data-progress>
-    <div class="progress-head"><h3 class="insights-h" id="progress-title">progress</h3>${progressSwitchMarkup()}</div>
+    <div class="progress-head"><h3 class="insights-h" id="progress-title">Practice history</h3>${progressSwitchMarkup()}</div>
     ${progressBodyMarkup()}
   </section>`;
 }

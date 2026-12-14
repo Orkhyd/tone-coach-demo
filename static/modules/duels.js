@@ -105,9 +105,7 @@ function duelsOnRowClick(event) {
   const duel = (state.duels || []).find((candidate) => candidate.id === row.dataset.duelId);
   if (!duel) return;
   duelStart(duel);
-  if (duelActive() && stackedLayoutQuery.matches) {
-    els.stage.scrollIntoView({ behavior: reduceMotionQuery.matches ? "auto" : "smooth", block: "start" });
-  }
+  if (duelActive()) revealStage();
 }
 
 function duelStart(duel, { onComplete } = {}) {

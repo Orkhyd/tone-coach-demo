@@ -16,3 +16,6 @@ wheels/
 dist-demo/
 !demo/voices/**/*.mp3
 node_modules/
+
+.impeccable/review/
+.impeccable/questions/

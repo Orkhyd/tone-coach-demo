@@ -1,7 +1,7 @@
 "use strict";
 
 const insightsState = { dismissed: {}, driftDirection: "" };
-const insightsTones = [1, 2, 3, 4];
+const insightsTones = [1, 2, 3, 4, 5];
 
 function insightsStreak() {
   const streak = state.server && state.server.streak;
@@ -34,22 +34,23 @@ function insightsPositionLegend(position) {
 function insightsRenderChip() {
   if (!els.statsChipStreak || !els.statsChipLabel || !els.statsOpen) return;
   const streak = insightsStreak();
-  const active = streak.days > 0 || streak.today > 0;
   els.statsChipStreak.textContent = String(streak.days);
-  els.statsChipLabel.textContent = active ? `day streak · ${streak.today} today` : "blind spots";
+  els.statsChipLabel.textContent = insightsPlural(streak.days, "day", "days");
   els.statsOpen.setAttribute(
     "aria-label",
-    active
-      ? `${streak.days}-day streak, ${streak.today} ${insightsPlural(streak.today, "take", "takes")} today. Open blind spots.`
-      : "Open blind spots",
+    `${streak.days}-day streak, ${streak.today} ${insightsPlural(streak.today, "take", "takes")} today. Open progress.`,
   );
 }
 
-function insightsHeatRow(expected, matrix, totals) {
-  const rowTotal = Number(totals[expected]) || insightsTones.reduce((sum, heard) => sum + (Number(matrix[`${expected}->${heard}`]) || 0), 0);
+function insightsHeatCount(matrix, expected, heard) {
+  return Number(matrix[expected]?.[heard] ?? matrix[`${expected}->${heard}`]) || 0;
+}
+
+function insightsHeatRow(expected, matrix, totals, tones) {
+  const rowTotal = Number(totals[expected]) || tones.reduce((sum, heard) => sum + insightsHeatCount(matrix, expected, heard), 0);
   const head = `<div class="heat-rowhead" role="rowheader"><span class="visually-hidden">Expected T${expected}</span>${toneLetterSvg(expected)}<span class="heat-rowhead-label" aria-hidden="true">T${expected}</span></div>`;
-  const cells = insightsTones.map((heard) => {
-    const count = Number(matrix[`${expected}->${heard}`]) || 0;
+  const cells = tones.map((heard) => {
+    const count = insightsHeatCount(matrix, expected, heard);
     const rate = rowTotal > 0 ? count / rowTotal : 0;
     const percent = Math.round(rate * 100);
     const diagonal = expected === heard;
@@ -57,7 +58,7 @@ function insightsHeatRow(expected, matrix, totals) {
     let heat = 0;
     if (count > 0) {
       kind = diagonal ? "hit" : "miss";
-      heat = diagonal ? Math.min(60, Math.round(rate * 60)) : Math.min(72, Math.round(12 + rate * 190));
+      heat = Math.min(46, Math.round(8 + rate * (diagonal ? 38 : 82)));
     }
     const label = `Expected T${expected}, heard as T${heard}: ${count} of ${rowTotal} ${insightsPlural(rowTotal, "take", "takes")}, ${percent} percent`;
     return `<div class="heat-cell" role="cell" data-kind="${kind}" style="--heat:${heat}%" aria-label="${escapeHtml(label)}"><span aria-hidden="true">${count > 0 ? `${percent}%` : "·"}</span></div>`;
@@ -68,20 +69,21 @@ function insightsHeatRow(expected, matrix, totals) {
 function insightsHeatmapMarkup(confusion) {
   const matrix = (confusion && confusion.matrix) || {};
   const totals = (confusion && confusion.totals_by_expected) || {};
-  const hasData = insightsTones.some((expected) => (Number(totals[expected]) || 0) > 0)
-    || Object.values(matrix).some((count) => Number(count) > 0);
-  const columns = insightsTones
+  const hasNeutral = insightsTones.some((tone) => insightsHeatCount(matrix, tone, 5) || insightsHeatCount(matrix, 5, tone));
+  const tones = hasNeutral ? insightsTones : insightsTones.slice(0, 4);
+  const hasData = tones.some((expected) => tones.some((heard) => insightsHeatCount(matrix, expected, heard)));
+  const columns = tones
     .map((heard) => `<div class="heat-colhead" role="columnheader"><span class="visually-hidden">Heard as T${heard}</span>${toneLetterSvg(heard)}<span class="heat-rowhead-label" aria-hidden="true">T${heard}</span></div>`)
     .join("");
-  const rows = insightsTones.map((expected) => insightsHeatRow(expected, matrix, totals)).join("");
-  const note = hasData ? "" : `<p class="insights-empty">Record a few takes; your tone confusions show up here.</p>`;
+  const rows = tones.map((expected) => insightsHeatRow(expected, matrix, totals, tones)).join("");
+  const note = hasData ? "" : `<p class="insights-empty">Record a few words to see which tones you mix up.</p>`;
   return `<section class="insights-section" aria-labelledby="insights-heat-title">
-    <h3 class="insights-h" id="insights-heat-title">tone confusions</h3>
-    <div class="heat" role="table" aria-label="Expected tone against detected tone" data-empty="${hasData ? "false" : "true"}">
+    <h3 class="insights-h" id="insights-heat-title">Tone confusions</h3>
+    <div class="heat" style="--tones:${tones.length}" role="table" aria-label="Expected tone against detected tone" data-empty="${hasData ? "false" : "true"}">
       <div class="heat-row" role="row"><div class="heat-corner" role="columnheader"><span class="visually-hidden">Expected tone</span></div>${columns}</div>
       ${rows}
     </div>
-    <p class="insights-legend">rows: what you aimed for · columns: what was heard</p>
+    <p class="insights-legend">Rows show your target tone. Columns show the tone detected.${hasNeutral ? " T5 is neutral." : ""}</p>
     ${note}
   </section>`;
 }
@@ -120,7 +122,7 @@ function insightsTopMarkup() {
   const insights = insightsList();
   if (!insights.length) {
     const confusion = state.server && state.server.confusion;
-    if (!confusion || !confusion.matrix || !Object.keys(confusion.matrix).length) return "";
+    if (!Object.values(confusion?.totals_by_expected || {}).some((count) => count > 0)) return "";
     return `<section class="insights-section" aria-label="Top blind spot"><p class="insights-quiet">No standout blind spot yet. Keep recording.</p></section>`;
   }
   const top = insights[0];
@@ -156,10 +158,12 @@ function insightsRenderBody() {
   if (typeof progressBindLadder === "function") progressBindLadder();
 }
 
-function insightsOpen() {
-  if (!els.insightsDialog) return;
+function insightsShown() {
+  return typeof shellView === "function" && shellView() === "progress";
+}
+
+function insightsRefresh() {
   insightsRenderBody();
-  if (!els.insightsDialog.open) els.insightsDialog.showModal();
   if (typeof progressLoad === "function") progressLoad();
   if (typeof syncRefresh === "function") {
     const pending = syncRefresh();
@@ -167,8 +171,8 @@ function insightsOpen() {
   }
 }
 
-function insightsClose() {
-  if (els.insightsDialog && els.insightsDialog.open) els.insightsDialog.close();
+function insightsOpen() {
+  callModule("shellShow", "progress", { focus: true });
 }
 
 function insightsDrill(index) {
@@ -177,7 +181,6 @@ function insightsDrill(index) {
   const ids = insightsDrillItems(insight);
   if (!ids.length) return;
   const reason = `T${insight.expected_tone}→T${insight.detected_tone} blind spot`;
-  insightsClose();
   if (typeof sprintRun === "function") {
     sprintRun(ids.map((id) => ({ mode: "speak", item_id: id, reason })), { title: "blind-spot drill" });
     return;
@@ -242,23 +245,21 @@ function insightsOnBodyClick(event) {
   insightsDrill(Number(button.dataset.insight));
 }
 
-function insightsOnDialogClick(event) {
-  if (event.target === els.insightsDialog) insightsClose();
-}
-
 function insightsInit() {
   if (els.statsOpen) els.statsOpen.addEventListener("click", insightsOpen);
-  if (els.insightsClose) els.insightsClose.addEventListener("click", insightsClose);
-  if (els.insightsDialog) els.insightsDialog.addEventListener("click", insightsOnDialogClick);
   if (els.insightsBody) els.insightsBody.addEventListener("click", insightsOnBodyClick);
   if (els.driftNudge) els.driftNudge.addEventListener("click", insightsOnDriftClick);
+  onHook("view", ({ name }) => {
+    if (name === "progress") insightsRefresh();
+  });
   onHook("server", () => {
     insightsRenderChip();
-    if (!els.insightsDialog || !els.insightsDialog.open) return;
+    if (!insightsShown()) return;
     insightsRenderBody();
     if (state.server && state.server.online && typeof progressLoad === "function") progressLoad();
   });
   onHook("analysis", insightsOnAnalysis);
   onHook("profile", insightsHideDrift);
   insightsRenderChip();
+  if (insightsShown()) insightsRenderBody();
 }

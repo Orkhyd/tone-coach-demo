@@ -691,7 +691,7 @@ function shadowStripMarkup(result, geometry, xOf, spans, width) {
     const label = `${shadowNumber(row.share_ratio, 2)}×`;
     parts.push(`<rect class="shadow-bar" data-verdict="${row.verdict}" x="${(center - barWidth / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${Math.max(2, Math.abs(delta)).toFixed(1)}" rx="2"><title>${escapeHtml(`${row.pinyin}: ${Math.round(row.user_ms)} ms, native ${Math.round(row.native_ms)} ms`)}</title></rect>`);
     parts.push(`<text class="shadow-ratio" x="${center.toFixed(1)}" y="${ratioY + laneShift}" text-anchor="middle">${label}</text>`);
-    parts.push(`<text class="shadow-verdict" data-verdict="${row.verdict}" x="${center.toFixed(1)}" y="${verdictY + laneShift}" text-anchor="middle">${shadowConfig.verdictLabels[row.verdict]}</text>`);
+    parts.push(`<text class="shadow-verdict" data-verdict="${row.verdict}" x="${center.toFixed(1)}" y="${verdictY + laneShift}" text-anchor="middle">${shadowConfig.verdictLabels[row.verdict] || row.verdict || ""}</text>`);
   });
   result.rhythm.pauses.forEach((pause) => {
     if (!spans[pause.after_index + 1]) return;

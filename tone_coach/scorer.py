@@ -51,6 +51,8 @@ def get_target_curve(spoken_tone: int, tone_variant: str = "canonical", prev_ton
 
 
 NEUTRAL_ACCEPT_SCORE = 75.0
+NEUTRAL_PRIOR = 3.0
+NEUTRAL_PRIOR_AFTER = frozenset({2, 3})
 JOINED_GAP_FRAMES = 8
 
 
@@ -458,6 +460,12 @@ def _active_posteriors(track: PitchTrack, segments: list[SyllableSegment], profi
     return predict_posteriors(track, segments, profile)
 
 
+def _expect_neutral(post: np.ndarray) -> np.ndarray:
+    boosted = np.array(post, dtype=np.float64)
+    boosted[4] *= NEUTRAL_PRIOR
+    return boosted / boosted.sum()
+
+
 def recognize_tones(
     track: PitchTrack, count: int, profile: VoiceProfile | None, anchors: list[float] | None
 ) -> tuple[list[SyllableSegment], np.ndarray, float] | None:
@@ -517,11 +525,16 @@ def analyze_utterance(
         prev_feats = feats if heard else None
 
         conf: float | None = None
+        raw_guess: int | None = None
         if posteriors is not None:
-            cand_scores = dict(zip(range(1, 6), connected_candidate_scores(posteriors[idx]).tolist(), strict=True))
+            probs = posteriors[idx]
+            raw_guess = int(np.argmax(probs)) + 1
+            conf = float(connected_confidence(probs))
+            if n_syl < MIN_CONNECTED_UNITS and spec.spoken_tone == 5 and prev_tone in NEUTRAL_PRIOR_AFTER:
+                probs = _expect_neutral(probs)
+            cand_scores = dict(zip(range(1, 6), connected_candidate_scores(probs).tolist(), strict=True))
             active_tones = [1, 2, 3, 4, 5]
-            detected = int(np.argmax(posteriors[idx])) + 1
-            conf = float(connected_confidence(posteriors[idx]))
+            detected = int(np.argmax(probs)) + 1
         else:
             cand_scores = _score_tone_candidates(feats, ctx)
             active_tones = [1, 2, 3, 4, 5] if spec.spoken_tone == 5 else [1, 2, 3, 4]
@@ -532,7 +545,7 @@ def analyze_utterance(
         if not heard:
             detected = 0
             cand_scores = dict.fromkeys(range(1, 6), 0.0)
-        best_guess = detected
+        best_guess = raw_guess if heard and raw_guess is not None else detected
         unsure = heard and conf is not None and conf < unsure_below
 
         exp_score = cand_scores[spec.spoken_tone]
