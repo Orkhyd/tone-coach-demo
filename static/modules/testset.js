@@ -7,7 +7,7 @@ const testsetConfig = {
     { id: "unsure", label: "not sure" },
     { id: "different", label: "different" },
   ],
-  intro: "You will hear 50 short native prompts. Repeat each one as closely as you can, copying the sound you hear rather than the tone you think the word should have. The app shows no verdict during the test.",
+  intro: "You will hear 50 short spoken prompts. Repeat each one as closely as you can, copying the sound you hear rather than the tone you think the word should have. The app shows no verdict during the test.",
   tooShort: "That take was too short. Record the whole prompt again.",
 };
 
@@ -67,7 +67,7 @@ async function testsetRefreshStatus() {
 function testsetRenderNote() {
   if (!testsetEls.note || !testsetState.status) return;
   const { done, total } = testsetState.status;
-  testsetEls.note.textContent = done > 0 ? `${done} of ${total} takes recorded. Resume or export from here.` : `Imitate ${total} native prompts to measure how the app judges your voice.`;
+  testsetEls.note.textContent = done > 0 ? `${done} of ${total} takes recorded. Resume or export from here.` : `Imitate ${total} spoken prompts to measure how the app judges your voice.`;
 }
 
 async function testsetOpen() {
@@ -361,7 +361,7 @@ function testsetRatingMarkup() {
     .map((rating) => `<label class="voice-option"><input type="radio" name="testset-rating" value="${rating.id}" ${testsetState.rating === rating.id ? "checked" : ""}><span>${rating.label}</span></label>`)
     .join("");
   return `<fieldset class="testset-rating">
-    <legend class="testset-legend">how did your take compare with the native voice?</legend>
+    <legend class="testset-legend">how did your take compare with the example voice?</legend>
     <div class="voice-switch" role="radiogroup">${options}</div>
   </fieldset>`;
 }
@@ -393,7 +393,7 @@ function testsetPromptMarkup() {
     </div>
     <p class="testset-hint">Listen, then repeat exactly what you hear.</p>
     <div class="testset-actions">
-      <button class="key" type="button" data-testset-action="play-native"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg><span>native</span></button>
+      <button class="key" type="button" data-testset-action="play-native"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg><span>example</span></button>
       ${take}
     </div>
     ${testsetRecordMarkup(phase)}

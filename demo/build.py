@@ -43,6 +43,10 @@ OMITTED_MODULES = ("hum", "packs", "scenarios", "shadow", "testset", "progress")
 STATIC_SUBSTITUTIONS: dict[str, tuple[tuple[str, str], ...]] = {
     "app.js": (
         (
+            "`/api/reference-audio/${encodeURIComponent(itemId)}?voice=${encodeURIComponent(voice)}`",
+            "window.toneDemo.referenceAudioUrl(itemId, voice)",
+        ),
+        (
             '"The tone engine is not reachable. Check that the server is running, then try again."',
             '"The tone engine is not available in this browser. Reload the page and try again."',
         ),
@@ -100,14 +104,14 @@ FONT_TAGS = (
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap">\n'
 )
-STYLES_LINK = '<link rel="stylesheet" href="/static/surfaces.css?v=9">\n'
-FIRST_MODULE_SCRIPT = '<script defer src="/static/modules/sync.js?v=9"></script>\n'
+STYLES_LINK = '<link rel="stylesheet" href="/static/surfaces.css?v=10">\n'
+FIRST_MODULE_SCRIPT = '<script defer src="/static/modules/sync.js?v=10"></script>\n'
 CHARSET_META = '<meta charset="utf-8">\n'
 VOICE_LABELS = (
-    ("female", '<span lang="zh-Hans" class="voice-han">女</span> Xiaoxiao</span>'),
-    ("male", '<span lang="zh-Hans" class="voice-han">男</span> Yunxi</span>'),
+    ("female", '<span lang="zh-Hans" class="voice-han">女</span> Female</span>'),
+    ("male", '<span lang="zh-Hans" class="voice-han">男</span> Male</span>'),
 )
-VOICE_GROUP_OPEN = '<div class="voice-switch" role="radiogroup" aria-label="Native voice">'
+VOICE_GROUP_OPEN = '<div class="voice-switch" role="radiogroup" aria-label="Example voice">'
 
 
 class BuildError(Exception):
@@ -196,7 +200,7 @@ def rewrite_index(source: str, base: str, voices: dict[str, Any]) -> str:
     page = replace_once(
         page,
         STYLES_LINK,
-        STYLES_LINK + f'<link rel="stylesheet" href="{base}demo.css">\n<script src="{base}boot.js"></script>\n',
+        STYLES_LINK + f'<link rel="stylesheet" href="{base}demo.css">\n<script src="{base}boot.js?v=10"></script>\n',
         "styles link",
     )
     page = replace_once(
@@ -207,7 +211,7 @@ def rewrite_index(source: str, base: str, voices: dict[str, Any]) -> str:
     )
     for module in OMITTED_MODULES:
         page = replace_once(
-            page, f'<script defer src="/static/modules/{module}.js?v=9"></script>\n', "", f"script {module}"
+            page, f'<script defer src="/static/modules/{module}.js?v=10"></script>\n', "", f"script {module}"
         )
     for label, block in INDEX_REMOVALS:
         page = replace_once(page, block, "", label)
@@ -368,10 +372,15 @@ def static_files(base: str) -> dict[str, bytes]:
     return out
 
 
-def voice_files(voices: dict[str, Any], ids: set[str]) -> dict[str, bytes]:
+def voice_files(voices: dict[str, Any], items: list[dict[str, Any]]) -> dict[str, bytes]:
+    from tone_coach.reference_quality import reference_issues
+
     out: dict[str, bytes] = {}
+    if not voices:
+        raise BuildError("demo build: missing reference voices")
     for key in sorted(voices):
-        for item_id in sorted(ids):
+        for item in items:
+            item_id = item["id"]
             for suffix in ("json", "mp3"):
                 source = DEMO / "voices" / key / f"{item_id}.{suffix}"
                 if not source.is_file():
@@ -379,6 +388,10 @@ def voice_files(voices: dict[str, Any], ids: set[str]) -> dict[str, bytes]:
                         f"demo build: missing voice file {source.relative_to(ROOT)}. Re-render demo/voices with demo/tools/voices.py."
                     )
                 out[f"voices/{key}/{item_id}.{suffix}"] = source.read_bytes()
+            analysis = json.loads(out[f"voices/{key}/{item_id}.json"])
+            issues = reference_issues(item["spoken_tones"], analysis["syllables"])
+            if issues:
+                raise BuildError(f"demo build: review {key}/{item_id}: {issues}")
     out["voices/voices.json"] = (DEMO / "voices" / "voices.json").read_bytes()
     notice = DEMO / "voices" / "NOTICE.txt"
     if notice.is_file():
@@ -405,7 +418,7 @@ def collect(base: str) -> dict[str, bytes]:
             files[f"fonts/{font.name}"] = font.read_bytes()
     files["curriculum.json"] = (json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
     files["engine.zip"] = build_engine_zip()
-    files.update(voice_files(voices, {item["id"] for item in payload["items"]}))
+    files.update(voice_files(voices, payload["items"]))
     for name, data in pyodide_files(load_pins()).items():
         files[f"pyodide/{name}"] = data
     return files

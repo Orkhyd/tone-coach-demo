@@ -327,6 +327,45 @@ def cmd_build(args: argparse.Namespace) -> None:
     write_notice(index, meta)
 
 
+def cmd_guide(args: argparse.Namespace) -> None:
+    from demo.tools.prosody import checked_take
+
+    meta_path = VOICES_DIR / "render.json"
+    meta = json.loads(meta_path.read_bytes())
+    index = json.loads((VOICES_DIR / "voices.json").read_bytes())
+    key = args.key
+    folder = VOICES_DIR / key
+    profile = calibrate((folder / "_calibration.mp3").read_bytes())
+    updates = {}
+    missing = []
+    for item in demo_items():
+        audio = folder / f"{item.id}.mp3"
+        take = checked_take(audio.read_bytes(), item, profile)
+        source = "base"
+        for directory in args.alternate:
+            if take:
+                break
+            wav = directory / f"{text_key(item.hanzi)}.wav"
+            if wav.is_file():
+                source = directory.name
+                take = checked_take(encode_mp3(wav), item, profile)
+        if not take:
+            missing.append(item.id)
+            continue
+        mp3, analysis, reading = take
+        if source != "base" or reading != "original":
+            updates[item.id] = (mp3, analysis, source, reading)
+    if missing:
+        raise SystemExit(f"Render additional takes for {key} with --alternate before publishing: {', '.join(missing)}")
+    adjustments = meta[key].setdefault("guidance", {})
+    for item_id, (mp3, analysis, source, reading) in updates.items():
+        (folder / f"{item_id}.mp3").write_bytes(mp3)
+        (folder / f"{item_id}.json").write_text(dump_json(analysis), encoding="utf-8")
+        adjustments[item_id] = [source, reading]
+    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_notice(index, meta)
+
+
 def write_notice(index: dict[str, Any], meta: dict[str, Any]) -> None:
     lines = [
         "Tone Coach demo voices: generated offline, shipped as static audio.",
@@ -344,6 +383,7 @@ def write_notice(index: dict[str, Any], meta: dict[str, Any]) -> None:
             f"  speaker:  {info['speaker']}",
             f"  speed:    {run['speed']}",
             f"  text:     {VARIANT_NOTES[run['variant']]}",
+            f"  guided:   {len(run.get('guidance', {}))} alternate or pitch-guided takes (Praat overlap-add)",
             f"  encoding: {run['mp3']}",
             "",
         ]
@@ -379,6 +419,11 @@ def parser() -> argparse.ArgumentParser:
     build.add_argument("--render-sample-rate", type=int, default=24000)
     build.add_argument("--wavs", required=True)
     build.set_defaults(run=cmd_build)
+
+    guide = sub.add_parser("guide", help="Check all clips and resynthesize unclear tones before publishing.")
+    guide.add_argument("--key", choices=("female", "male"), required=True)
+    guide.add_argument("--alternate", action="append", type=Path, default=[], help="Additional render directory for this speaker, named by variant and speed. Repeat in preference order.")
+    guide.set_defaults(run=cmd_guide)
     return top
 
 

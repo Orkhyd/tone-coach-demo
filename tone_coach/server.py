@@ -31,7 +31,8 @@ from .curriculum import (
 from .hanzi import hanzi_chars, hanzi_to_numbered
 from .pitch import calibrate_voice_from_audio
 from .progress import router as progress_router
-from .reference import ROOT_DIR, analyze_samples, reference_analysis, resolve_voice, tts_wav
+from .reference import ROOT_DIR, analyze_samples, reference_analysis, resolve_voice, selected_reference, tts_wav
+from .reference_quality import DRILL_CATEGORIES
 from .shadow import router as shadow_router
 from .sprint import build_sprint
 from .storage import Storage, default_db_path
@@ -241,6 +242,8 @@ async def reference(item_id: str, voice: str = Query("female")) -> dict[str, Any
         "item_id": item.id,
         "voice": voice,
         "audio_url": f"/api/reference-audio/{item.id}?voice={voice}",
+        "speaker": result["speaker"],
+        "contour_verified": result["contour_verified"],
         "contour_points": result["contour_points"],
         "syllables": result["syllables"],
         "syllable_spans_norm": result["syllable_spans_norm"],
@@ -260,6 +263,14 @@ async def _tts_response(text: str, voice: str) -> FileResponse:
 @app.get("/api/reference-audio/{item_id}")
 async def reference_audio(item_id: str, voice: str = Query("female")) -> FileResponse:
     item = _curriculum_item(item_id)
+    if item.category in DRILL_CATEGORIES:
+        try:
+            clip = await selected_reference(item, voice)
+        except Exception as exc:
+            logger.warning("No checked reference for %s/%s: %s", item_id, voice, exc)
+            raise HTTPException(status_code=503, detail="A checked example is unavailable.") from exc
+        media = "audio/mpeg" if clip.path.suffix == ".mp3" else "audio/wav"
+        return FileResponse(clip.path, media_type=media, headers={"Cache-Control": "no-store"})
     return await _tts_response(item.hanzi, voice)
 
 

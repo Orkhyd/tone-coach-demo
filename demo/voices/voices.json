@@ -1,6 +1,6 @@
 {
   "female": {
-    "label": "Kokoro zf_002 (female)",
+    "label": "Female (Kokoro zf_002)",
     "license": "Apache-2.0",
     "model": "Kokoro-82M v1.1-zh",
     "profile": {
@@ -13,7 +13,7 @@
     "speaker": "zf_002"
   },
   "male": {
-    "label": "Kokoro zm_010 (male)",
+    "label": "Male (Kokoro zm_010)",
     "license": "Apache-2.0",
     "model": "Kokoro-82M v1.1-zh",
     "profile": {

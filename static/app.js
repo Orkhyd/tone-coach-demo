@@ -17,7 +17,7 @@ const MATRIX_COLUMNS = [1, 2, 3, 4, 5];
 const DEFAULT_ITEM_ID = "pair-3-3";
 const MODULE_INITS = ["shellInit", "syncInit", "humInit", "blindInit", "duelsInit", "packsInit", "insightsInit", "sprintInit", "scenariosInit", "progressInit", "shadowInit", "testsetInit", "todayInit"];
 
-const CAPTURE_WORKLET_URL = "static/capture-worklet.js?v=9";
+const CAPTURE_WORKLET_URL = "static/capture-worklet.js?v=10";
 const RAW_MIC = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
 const BLUETOOTH_INPUT = /bluetooth/i;
 const NON_BLUETOOTH_INPUTS = [/wired headset/i, /usb audio/i, /earpiece/i, /speakerphone/i];
@@ -293,7 +293,7 @@ function cacheElements() {
     "calibration-note", "calibration-error", "toast", "word-variants", "play-hum", "blind-start", "blind-panel",
     "sprint-bar", "drift-nudge", "duel-stage", "stats-open", "stats-chip-streak", "stats-chip-label",
     "insights-body", "list-duels", "pack-chips", "pack-description", "list-packs",
-    "sandbox-pin", "saved-custom-list",
+    "sandbox-pin", "saved-custom-list", "example-speaker", "example-note",
   ];
   ids.forEach((id) => {
     els[id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())] = document.getElementById(id);
@@ -648,7 +648,7 @@ function buildScopeModel() {
     let native = [];
     if (reference) {
       native = normalizePoints(reference.contour_points).map((point) => ({ ...point, x: warp ? warp(point.x) : point.x }));
-    } else if (analysis.reference_contour_points) {
+    } else if (analysis.reference_contour_points && state.referenceStatus === "ready") {
       native = normalizePoints(analysis.reference_contour_points);
     }
     return {
@@ -881,18 +881,21 @@ function updateScopeCaption(model) {
 }
 
 function updateScopeMessage() {
+  const example = referenceFor(state.current);
+  if (els.exampleSpeaker) els.exampleSpeaker.textContent = example?.speaker || "Example voice";
   let message = "";
   if (state.scopeMode === "live") message = "";
   else if (state.busy) message = "reading your contour…";
   else if (state.custom && state.current === state.custom.item) message = customAudioHint(state.custom);
-  else if (state.referenceStatus === "loading") message = "loading native curve…";
-  else if (state.referenceStatus === "error") message = "native curve unavailable · corridors only";
+  else if (state.referenceStatus === "loading") message = "loading example…";
+  else if (state.referenceStatus === "error") message = "example unavailable · targets only";
+  if (els.exampleNote) els.exampleNote.hidden = example?.contour_verified !== false || !state.prefs.showNative || state.scopeMode === "live";
   els.scopeMessage.textContent = message;
 }
 
 function customAudioHint(custom) {
   if (custom.audioUrl) return "";
-  return custom.hanzi ? "no native audio for this phrase · corridors only" : "add hanzi in the sandbox to hear a native voice";
+  return custom.hanzi ? "no example audio for this phrase · corridors only" : "add hanzi in the sandbox to hear an example";
 }
 
 function setActiveSyllable(index) {
@@ -1832,7 +1835,7 @@ function renderSandboxPreview() {
   }
   const item = custom.item;
   const notes = (item.sandhi_notes || []).map((note) => `<p class="sandbox-preview-note">${escapeHtml(note)}</p>`).join("");
-  const audio = custom.audioUrl ? "Native audio ready. Press native or N to hear it." : `${customAudioHint(custom)}.`;
+  const audio = custom.audioUrl ? "Example ready. Press Example or N to hear it." : `${customAudioHint(custom)}.`;
   els.sandboxPreview.innerHTML = `<div class="sandbox-preview-row">${hasSandhi(item) ? `<span class="pinyin-written"><s>${escapeHtml(lexicalPinyin(item))}</s><span class="pinyin-arrow" aria-hidden="true">→</span></span>` : ""}${item.syllables.map(syllableMarkup).join("")}</div>${notes}<p class="sandbox-preview-note">${audio}</p>`;
 }
 
@@ -2074,6 +2077,7 @@ function bindEvents() {
     savePrefs();
     els.staff.dataset.native = state.prefs.showNative ? "on" : "off";
     els.legendNative.dataset.off = String(!state.prefs.showNative);
+    updateScopeMessage();
   });
 
   els.voiceInputs.forEach((input) => {

@@ -5,37 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#a8141c">
-<meta name="description" content="A local Mandarin tone coach: see your pitch on the five Chao levels, compare it with a native speaker and get one physical correction per syllable.">
+<meta name="description" content="A local Mandarin tone coach: see your pitch on the five Chao levels, compare it with a spoken example and get one physical correction per syllable.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tone Studio">
 <title>声调 Shēngdiào · Tone Studio</title>
-<link rel="icon" href="/static/icon.svg?v=9" type="image/svg+xml">
-<link rel="icon" href="/static/icon-192.png?v=9" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/static/icon-192.png?v=9">
+<link rel="icon" href="/static/icon.svg?v=10" type="image/svg+xml">
+<link rel="icon" href="/static/icon-192.png?v=10" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/static/icon-192.png?v=10">
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
-<link rel="preload" href="/static/fonts/schibsted-grotesk-latin.woff2?v=9" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/noto-serif-sc-subset.woff2?v=9" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/schibsted-grotesk-latin.woff2?v=10" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/noto-serif-sc-subset.woff2?v=10" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="/static/styles.css?v=9">
-<link rel="stylesheet" href="/static/surfaces.css?v=9">
-<script defer src="/static/modules/sync.js?v=9"></script>
-<script defer src="/static/modules/shell.js?v=9"></script>
-<script defer src="/static/modules/hum.js?v=9"></script>
-<script defer src="/static/modules/blind.js?v=9"></script>
-<script defer src="/static/modules/duels.js?v=9"></script>
-<script defer src="/static/modules/packs.js?v=9"></script>
-<script defer src="/static/modules/insights.js?v=9"></script>
-<script defer src="/static/modules/sprint.js?v=9"></script>
-<script defer src="/static/modules/scenarios.js?v=9"></script>
-<script defer src="/static/modules/progress.js?v=9"></script>
-<script defer src="/static/modules/shadow.js?v=9"></script>
-<script defer src="/static/modules/testset.js?v=9"></script>
-<script defer src="/static/modules/today.js?v=9"></script>
-<script defer src="/static/app.js?v=9"></script>
+<link rel="stylesheet" href="/static/styles.css?v=10">
+<link rel="stylesheet" href="/static/surfaces.css?v=10">
+<script defer src="/static/modules/sync.js?v=10"></script>
+<script defer src="/static/modules/shell.js?v=10"></script>
+<script defer src="/static/modules/hum.js?v=10"></script>
+<script defer src="/static/modules/blind.js?v=10"></script>
+<script defer src="/static/modules/duels.js?v=10"></script>
+<script defer src="/static/modules/packs.js?v=10"></script>
+<script defer src="/static/modules/insights.js?v=10"></script>
+<script defer src="/static/modules/sprint.js?v=10"></script>
+<script defer src="/static/modules/scenarios.js?v=10"></script>
+<script defer src="/static/modules/progress.js?v=10"></script>
+<script defer src="/static/modules/shadow.js?v=10"></script>
+<script defer src="/static/modules/testset.js?v=10"></script>
+<script defer src="/static/modules/today.js?v=10"></script>
+<script defer src="/static/app.js?v=10"></script>
 </head>
 <body data-view="today">
 <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -213,13 +213,13 @@
         <div class="scope-head">
           <ul class="scope-legend" aria-label="Chart legend">
             <li><span class="swatch swatch-corridor" aria-hidden="true"></span>target</li>
-            <li class="legend-native" id="legend-native"><span class="swatch swatch-native" aria-hidden="true"></span>native</li>
+            <li class="legend-native" id="legend-native"><span class="swatch swatch-native" aria-hidden="true"></span>example</li>
             <li><span class="swatch swatch-voice" aria-hidden="true"></span>you</li>
           </ul>
           <label class="switch">
             <input type="checkbox" id="toggle-native" role="switch" checked>
             <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-            <span class="switch-label">native curve</span>
+            <span class="switch-label">example curve</span>
           </label>
         </div>
         <div class="scope-scroll" id="scope-scroll">
@@ -229,6 +229,7 @@
             <p class="scope-message" id="scope-message"></p>
           </div>
         </div>
+        <p id="example-note" class="example-note" hidden>Uncertain parts of the example curve are hidden. Follow the shaded targets.</p>
         <figcaption class="visually-hidden" id="scope-caption">Pitch contour on the five Chao levels.</figcaption>
       </figure>
     </div>
@@ -240,28 +241,28 @@
         <h2 class="visually-hidden" id="verdict-heading">Result</h2>
         <div class="verdict-empty" id="verdict-empty">
           <p class="verdict-empty-title">Follow the grey band with your voice.</p>
-          <p class="verdict-empty-body">Listen to the native speaker, then record yourself. You’ll see your pitch, a score for each syllable and one tip for your next take.</p>
+          <p class="verdict-empty-body">Listen to the example, then record yourself. You’ll see your pitch, a score for each syllable and one tip for your next take.</p>
         </div>
         <div class="verdict-body" id="verdict-body" hidden></div>
       </section>
 
-      <div class="practice-tools" aria-label="Native voice settings" role="group">
+      <div class="practice-tools" aria-label="Example voice settings" role="group">
         <div class="practice-setting">
-          <span>Native voice</span>
-          <div class="voice-switch" role="radiogroup" aria-label="Native voice">
+          <span id="example-speaker">Example voice</span>
+          <div class="voice-switch" role="radiogroup" aria-label="Example voice">
             <label class="voice-option">
               <input type="radio" name="voice" value="female" checked>
-              <span><span lang="zh-Hans" class="voice-han">女</span> Xiaoxiao</span>
+              <span><span lang="zh-Hans" class="voice-han">女</span> Female</span>
             </label>
             <label class="voice-option">
               <input type="radio" name="voice" value="male">
-              <span><span lang="zh-Hans" class="voice-han">男</span> Yunxi</span>
+              <span><span lang="zh-Hans" class="voice-han">男</span> Male</span>
             </label>
           </div>
         </div>
         <div class="practice-setting">
           <span>Speed</span>
-          <div class="voice-switch speed-switch" role="radiogroup" aria-label="Native playback speed">
+          <div class="voice-switch speed-switch" role="radiogroup" aria-label="Example playback speed">
             <label class="voice-option">
               <input type="radio" name="speed" value="0.75">
               <span>0.75×</span>
@@ -276,7 +277,7 @@
 
       <p class="key-legend" aria-hidden="true">
       <span><kbd>space</kbd> record</span>
-      <span><kbd>n</kbd> native</span>
+      <span><kbd>n</kbd> example</span>
       <span><kbd>h</kbd> hum</span>
       <span><kbd>y</kbd> your take</span>
       <span><kbd>b</kbd> listen first</span>
@@ -292,7 +293,7 @@
       <div class="transport-keys">
         <button class="key key-wide key-native" id="play-native" type="button" aria-keyshortcuts="N" disabled>
           <svg class="icon" aria-hidden="true"><use href="#icon-speaker"/></svg>
-          <span>native</span>
+          <span>example</span>
         </button>
         <button class="key key-hum" id="play-hum" type="button" aria-keyshortcuts="H" aria-label="Hum the pure target pitch" disabled>
           <svg class="icon" aria-hidden="true"><use href="#icon-hum"/></svg>
@@ -380,7 +381,7 @@
           <span class="field-help" id="sandbox-pinyin-help">Tones 1–4, 5 for neutral, up to 12 syllables. Or leave it empty and type hanzi.</span>
         </label>
         <label class="field">
-          <span class="field-label">hanzi <span class="field-optional">fills the pinyin for you, enables native audio</span></span>
+          <span class="field-label">hanzi <span class="field-optional">fills the pinyin for you, enables example audio</span></span>
           <input class="field-input field-input-han" id="sandbox-hanzi" name="hanzi" type="text" autocomplete="off" lang="zh-Hans" maxlength="24" placeholder="你好">
         </label>
         <div class="sandbox-examples" aria-label="Examples">
@@ -432,7 +433,7 @@
     </section>
     <section class="testset-entry" aria-labelledby="testset-entry-title">
       <h3 class="saved-custom-title" id="testset-entry-title">learner test set</h3>
-      <p class="testset-entry-note" id="testset-entry-note">Imitate 50 native prompts to measure how the app judges your voice.</p>
+      <p class="testset-entry-note" id="testset-entry-note">Imitate 50 spoken prompts to measure how the app judges your voice.</p>
       <button class="key key-small" id="testset-open" type="button" aria-haspopup="dialog">
         <svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg>
         <span>open test set</span>

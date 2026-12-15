@@ -18,6 +18,8 @@
   let statusNode = null;
 
   const demo = {
+    referenceAudioUrl: (itemId, voice) =>
+      `${BASE}voices/${encodeURIComponent(voice)}/${encodeURIComponent(itemId)}.mp3?v=10`,
     ready: new Promise((resolve, reject) => {
       readyResolve = resolve;
       readyReject = reject;
@@ -133,7 +135,7 @@
   }
 
   function loadVoices() {
-    if (!voicesPromise) voicesPromise = readJson(`${BASE}voices/voices.json`).then((voices) => voices || {});
+    if (!voicesPromise) voicesPromise = readJson(`${BASE}voices/voices.json?v=10`).then((voices) => voices || {});
     return voicesPromise;
   }
 
@@ -148,7 +150,7 @@
     const voice = await resolveVoice(voiceName);
     const key = `${voice}/${itemId}`;
     if (!referenceCache.has(key)) {
-      referenceCache.set(key, readJson(`${BASE}voices/${encodeURIComponent(voice)}/${encodeURIComponent(itemId)}.json`));
+      referenceCache.set(key, readJson(`${BASE}voices/${encodeURIComponent(voice)}/${encodeURIComponent(itemId)}.json?v=10`));
     }
     const data = await referenceCache.get(key);
     return data ? { voice, data } : null;
@@ -161,7 +163,9 @@
     return jsonResponse(200, {
       item_id: itemId,
       voice,
-      audio_url: `${BASE}voices/${encodeURIComponent(voice)}/${encodeURIComponent(itemId)}.mp3`,
+      audio_url: demo.referenceAudioUrl(itemId, voice),
+      speaker: "Kokoro · synthetic",
+      contour_verified: true,
       contour_points: data.contour_points,
       syllables: data.syllables,
       syllable_spans_norm: data.syllable_spans_norm,

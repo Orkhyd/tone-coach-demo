@@ -2,8 +2,8 @@
 
 const shadowConfig = {
   modes: [
-    { id: "overlap", label: "speak along", hint: "Speak together with the native voice. Wear headphones, or the microphone hears the native voice too." },
-    { id: "echo", label: "echo", hint: "Listen to the whole phrase, then repeat it right after the native voice stops." },
+    { id: "overlap", label: "speak along", hint: "Speak together with the example voice. Wear headphones, or the microphone hears the example voice too." },
+    { id: "echo", label: "echo", hint: "Listen to the whole phrase, then repeat it right after the example voice stops." },
   ],
   countSteps: 3,
   countStepMs: 650,
@@ -530,7 +530,7 @@ function shadowReadoutMarkup(result) {
   ];
   if (rhythm.onset_lag_ms !== null && rhythm.onset_lag_ms !== undefined) {
     const lag = rhythm.onset_lag_ms;
-    items.push({ label: "onset lag", value: `${lag > 0 ? "+" : ""}${Math.round(lag)} ms`, note: lag > 0 ? "after the native voice" : "ahead of the native voice", status: "" });
+    items.push({ label: "onset lag", value: `${lag > 0 ? "+" : ""}${Math.round(lag)} ms`, note: lag > 0 ? "after the example voice" : "ahead of the example voice", status: "" });
   }
   items.push({ label: "tones", value: String(Math.round(result.user.overall_score)), note: "of 100", status: statusForScore(result.user.overall_score) });
   return `<dl class="shadow-readouts">${items
@@ -541,7 +541,7 @@ function shadowReadoutMarkup(result) {
 function shadowCaption(result) {
   const rows = result.rhythm.syllables.map((row) => `${row.pinyin}: ${row.verdict}, ${shadowNumber(row.share_ratio, 2)} times its native share`);
   const pauses = result.rhythm.pauses.map((pause) => `${shadowConfig.pauseLabels[pause.verdict]} after syllable ${pause.after_index + 1}: you ${Math.round(pause.user_ms)} ms, native ${Math.round(pause.native_ms)} ms`);
-  return `Your pitch laid over the native curve, aligned per syllable, with a rhythm strip below. ${[...rows, ...pauses].join("; ")}.`;
+  return `Your pitch laid over the example curve, aligned per syllable, with a rhythm strip below. ${[...rows, ...pauses].join("; ")}.`;
 }
 
 function shadowLong(result) {
@@ -559,7 +559,7 @@ function shadowResultMarkup() {
     <figure class="scope shadow-scope">
       <div class="scope-head">
         <ul class="scope-legend" aria-label="Chart legend">
-          <li><span class="swatch swatch-native" aria-hidden="true"></span>native</li>
+          <li><span class="swatch swatch-native" aria-hidden="true"></span>example</li>
           <li><span class="swatch swatch-voice" aria-hidden="true"></span>you</li>
         </ul>
       </div>
@@ -573,7 +573,7 @@ function shadowResultMarkup() {
     ${shadowReadoutMarkup(result)}
     <p class="shadow-summary">${escapeHtml(result.rhythm.summary)}</p>
     <div class="shadow-keys">
-      <button class="key key-small" type="button" data-shadow-action="play-native"><svg class="icon" aria-hidden="true"><use href="#icon-speaker"/></svg><span>native</span></button>
+      <button class="key key-small" type="button" data-shadow-action="play-native"><svg class="icon" aria-hidden="true"><use href="#icon-speaker"/></svg><span>example</span></button>
       <button class="key key-small" type="button" data-shadow-action="play-take"><svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg><span>your take</span></button>
     </div>`;
 }
@@ -669,7 +669,7 @@ function shadowStripMarkup(result, geometry, xOf, spans, width) {
   const parts = [];
   if (!geometry.compact) {
     parts.push(`<text class="staff-label" x="10" y="${barTop + 6}">longer</text>`);
-    parts.push(`<text class="staff-label" x="10" y="${base}" dy="4">native pace</text>`);
+    parts.push(`<text class="staff-label" x="10" y="${base}" dy="4">example pace</text>`);
     parts.push(`<text class="staff-label" x="10" y="${base + shadowConfig.barHalf}">shorter</text>`);
     parts.push(`<text class="staff-label" x="10" y="${pauseY + 16}">pauses</text>`);
   }

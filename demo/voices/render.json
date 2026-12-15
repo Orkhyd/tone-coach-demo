@@ -1,6 +1,340 @@
 {
   "female": {
     "engine": "kokoro",
+    "guidance": {
+      "duel-ba-eight": [
+        "base",
+        "standard"
+      ],
+      "duel-lishi-history": [
+        "base",
+        "standard"
+      ],
+      "duel-lixi-interest": [
+        "base",
+        "standard"
+      ],
+      "duel-qingwen-ask": [
+        "base",
+        "descending"
+      ],
+      "duel-tongzhi-notice": [
+        "base",
+        "standard"
+      ],
+      "duel-xiongmao-panda": [
+        "base",
+        "standard"
+      ],
+      "duel-yanjing-eyes": [
+        "base",
+        "standard"
+      ],
+      "duel-yanjing-glasses": [
+        "base",
+        "standard"
+      ],
+      "pair-1-1": [
+        "base",
+        "standard"
+      ],
+      "pair-1-1-b": [
+        "base",
+        "standard"
+      ],
+      "pair-1-1-c": [
+        "base",
+        "standard"
+      ],
+      "pair-1-1-d": [
+        "base",
+        "standard"
+      ],
+      "pair-1-1-e": [
+        "base",
+        "standard"
+      ],
+      "pair-1-3": [
+        "base",
+        "narrow"
+      ],
+      "pair-1-3-b": [
+        "base",
+        "low"
+      ],
+      "pair-1-3-c": [
+        "base",
+        "descending"
+      ],
+      "pair-1-3-d": [
+        "base",
+        "low"
+      ],
+      "pair-1-5": [
+        "base",
+        "standard"
+      ],
+      "pair-1-5-b": [
+        "base",
+        "standard"
+      ],
+      "pair-1-5-c": [
+        "base",
+        "standard"
+      ],
+      "pair-1-5-d": [
+        "base",
+        "standard"
+      ],
+      "pair-1-5-e": [
+        "base",
+        "standard"
+      ],
+      "pair-2-1": [
+        "base",
+        "standard"
+      ],
+      "pair-2-1-b": [
+        "base",
+        "standard"
+      ],
+      "pair-2-1-c": [
+        "base",
+        "standard"
+      ],
+      "pair-2-1-d": [
+        "base",
+        "standard"
+      ],
+      "pair-2-1-e": [
+        "base",
+        "standard"
+      ],
+      "pair-2-2-c": [
+        "base",
+        "standard"
+      ],
+      "pair-2-2-d": [
+        "base",
+        "standard"
+      ],
+      "pair-2-2-e": [
+        "base",
+        "standard"
+      ],
+      "pair-2-3-d": [
+        "base",
+        "low"
+      ],
+      "pair-2-3-e": [
+        "base",
+        "standard"
+      ],
+      "pair-2-4-d": [
+        "base",
+        "measured"
+      ],
+      "pair-2-5": [
+        "base",
+        "standard"
+      ],
+      "pair-2-5-b": [
+        "base",
+        "standard"
+      ],
+      "pair-2-5-c": [
+        "base",
+        "standard"
+      ],
+      "pair-2-5-e": [
+        "base",
+        "standard"
+      ],
+      "pair-3-1": [
+        "base",
+        "standard"
+      ],
+      "pair-3-1-b": [
+        "base",
+        "standard"
+      ],
+      "pair-3-1-c": [
+        "base",
+        "standard"
+      ],
+      "pair-3-1-d": [
+        "base",
+        "descending"
+      ],
+      "pair-3-1-e": [
+        "base",
+        "standard"
+      ],
+      "pair-3-2": [
+        "base",
+        "standard"
+      ],
+      "pair-3-2-b": [
+        "base",
+        "standard"
+      ],
+      "pair-3-2-c": [
+        "base",
+        "standard"
+      ],
+      "pair-3-2-d": [
+        "base",
+        "standard"
+      ],
+      "pair-3-2-e": [
+        "base",
+        "standard"
+      ],
+      "pair-3-3": [
+        "base",
+        "low"
+      ],
+      "pair-3-3-b": [
+        "base",
+        "low"
+      ],
+      "pair-3-3-c": [
+        "base",
+        "wide"
+      ],
+      "pair-3-4": [
+        "base",
+        "standard"
+      ],
+      "pair-3-4-b": [
+        "base",
+        "standard"
+      ],
+      "pair-3-4-c": [
+        "base",
+        "standard"
+      ],
+      "pair-3-4-d": [
+        "base",
+        "descending"
+      ],
+      "pair-3-4-e": [
+        "base",
+        "standard"
+      ],
+      "pair-3-5": [
+        "base",
+        "standard"
+      ],
+      "pair-3-5-b": [
+        "base",
+        "descending"
+      ],
+      "pair-3-5-c": [
+        "base",
+        "standard"
+      ],
+      "pair-3-5-d": [
+        "base",
+        "measured"
+      ],
+      "pair-3-5-e": [
+        "base",
+        "standard"
+      ],
+      "pair-4-1": [
+        "base",
+        "standard"
+      ],
+      "pair-4-1-b": [
+        "base",
+        "standard"
+      ],
+      "pair-4-1-c": [
+        "base",
+        "standard"
+      ],
+      "pair-4-1-d": [
+        "base",
+        "standard"
+      ],
+      "pair-4-1-e": [
+        "base",
+        "standard"
+      ],
+      "pair-4-2-b": [
+        "base",
+        "standard"
+      ],
+      "pair-4-3-b": [
+        "base",
+        "wide"
+      ],
+      "pair-4-3-c": [
+        "phon-0.78",
+        "measured"
+      ],
+      "pair-4-3-d": [
+        "base",
+        "emphatic"
+      ],
+      "pair-4-3-e": [
+        "base",
+        "wide"
+      ],
+      "pair-4-5-b": [
+        "base",
+        "low"
+      ],
+      "pair-4-5-c": [
+        "base",
+        "standard"
+      ],
+      "pair-4-5-d": [
+        "base",
+        "standard"
+      ],
+      "pair-4-5-e": [
+        "base",
+        "standard"
+      ],
+      "sandhi-henhao": [
+        "base",
+        "low"
+      ],
+      "sandhi-woxiangmai": [
+        "base",
+        "descending"
+      ],
+      "sandhi-yiqi": [
+        "base",
+        "standard"
+      ],
+      "single-ma1": [
+        "base",
+        "standard"
+      ],
+      "single-ma2": [
+        "base",
+        "standard"
+      ],
+      "single-ma3": [
+        "base",
+        "low"
+      ],
+      "single-mai3": [
+        "base",
+        "low"
+      ],
+      "single-shi1": [
+        "base",
+        "standard"
+      ],
+      "single-shi3": [
+        "base",
+        "low"
+      ]
+    },
     "items": 131,
     "mp3": "mono 24000 Hz 48k libmp3lame bitexact",
     "render_sample_rate": 24000,
@@ -11,6 +345,412 @@
   },
   "male": {
     "engine": "kokoro",
+    "guidance": {
+      "duel-ba-eight": [
+        "base",
+        "standard"
+      ],
+      "duel-lianxi-practice": [
+        "base",
+        "standard"
+      ],
+      "duel-lishi-history": [
+        "base",
+        "standard"
+      ],
+      "duel-lixi-interest": [
+        "base",
+        "standard"
+      ],
+      "duel-qingwen-ask": [
+        "base",
+        "emphatic"
+      ],
+      "duel-tongzhi-comrade": [
+        "base",
+        "measured"
+      ],
+      "duel-tongzhi-notice": [
+        "base",
+        "standard"
+      ],
+      "duel-xiongmao-chest": [
+        "base",
+        "standard"
+      ],
+      "duel-xiongmao-panda": [
+        "base",
+        "standard"
+      ],
+      "duel-yanjing-eyes": [
+        "base",
+        "standard"
+      ],
+      "duel-yanjing-glasses": [
+        "base",
+        "emphatic"
+      ],
+      "pair-1-1": [
+        "base",
+        "standard"
+      ],
+      "pair-1-1-b": [
+        "base",
+        "standard"
+      ],
+      "pair-1-1-c": [
+        "phon-0.78",
+        "standard"
+      ],
+      "pair-1-1-d": [
+        "base",
+        "standard"
+      ],
+      "pair-1-1-e": [
+        "base",
+        "standard"
+      ],
+      "pair-1-2": [
+        "base",
+        "standard"
+      ],
+      "pair-1-2-b": [
+        "base",
+        "standard"
+      ],
+      "pair-1-2-c": [
+        "base",
+        "standard"
+      ],
+      "pair-1-2-d": [
+        "phon-0.78",
+        "measured"
+      ],
+      "pair-1-2-e": [
+        "base",
+        "standard"
+      ],
+      "pair-1-3": [
+        "base",
+        "descending"
+      ],
+      "pair-1-3-b": [
+        "base",
+        "standard"
+      ],
+      "pair-1-3-c": [
+        "base",
+        "descending"
+      ],
+      "pair-1-3-e": [
+        "base",
+        "standard"
+      ],
+      "pair-1-4-b": [
+        "base",
+        "standard"
+      ],
+      "pair-1-4-c": [
+        "base",
+        "emphatic"
+      ],
+      "pair-1-4-d": [
+        "base",
+        "standard"
+      ],
+      "pair-1-5": [
+        "base",
+        "standard"
+      ],
+      "pair-1-5-b": [
+        "phon-1.0",
+        "low"
+      ],
+      "pair-1-5-c": [
+        "phoncomma-0.86",
+        "low"
+      ],
+      "pair-1-5-d": [
+        "base",
+        "standard"
+      ],
+      "pair-1-5-e": [
+        "base",
+        "low"
+      ],
+      "pair-2-1": [
+        "base",
+        "standard"
+      ],
+      "pair-2-1-b": [
+        "base",
+        "standard"
+      ],
+      "pair-2-1-c": [
+        "base",
+        "standard"
+      ],
+      "pair-2-1-d": [
+        "base",
+        "standard"
+      ],
+      "pair-2-1-e": [
+        "base",
+        "standard"
+      ],
+      "pair-2-2-b": [
+        "base",
+        "standard"
+      ],
+      "pair-2-2-c": [
+        "base",
+        "standard"
+      ],
+      "pair-2-2-d": [
+        "phoncomma-0.86",
+        "measured"
+      ],
+      "pair-2-2-e": [
+        "base",
+        "standard"
+      ],
+      "pair-2-3-b": [
+        "base",
+        "descending"
+      ],
+      "pair-2-3-c": [
+        "base",
+        "emphatic"
+      ],
+      "pair-2-4-c": [
+        "base",
+        "low"
+      ],
+      "pair-2-4-d": [
+        "base",
+        "measured"
+      ],
+      "pair-2-4-e": [
+        "base",
+        "low"
+      ],
+      "pair-2-5": [
+        "base",
+        "standard"
+      ],
+      "pair-2-5-b": [
+        "base",
+        "standard"
+      ],
+      "pair-2-5-c": [
+        "base",
+        "standard"
+      ],
+      "pair-2-5-e": [
+        "base",
+        "emphatic"
+      ],
+      "pair-3-1": [
+        "phon-0.78",
+        "standard"
+      ],
+      "pair-3-1-b": [
+        "base",
+        "standard"
+      ],
+      "pair-3-1-c": [
+        "base",
+        "standard"
+      ],
+      "pair-3-1-d": [
+        "base",
+        "standard"
+      ],
+      "pair-3-1-e": [
+        "base",
+        "standard"
+      ],
+      "pair-3-2": [
+        "base",
+        "low"
+      ],
+      "pair-3-2-b": [
+        "base",
+        "standard"
+      ],
+      "pair-3-2-c": [
+        "base",
+        "standard"
+      ],
+      "pair-3-2-d": [
+        "base",
+        "descending"
+      ],
+      "pair-3-2-e": [
+        "base",
+        "emphatic"
+      ],
+      "pair-3-3-c": [
+        "base",
+        "standard"
+      ],
+      "pair-3-3-d": [
+        "base",
+        "descending"
+      ],
+      "pair-3-4": [
+        "base",
+        "standard"
+      ],
+      "pair-3-4-b": [
+        "base",
+        "descending"
+      ],
+      "pair-3-4-c": [
+        "base",
+        "descending"
+      ],
+      "pair-3-4-d": [
+        "base",
+        "emphatic"
+      ],
+      "pair-3-4-e": [
+        "base",
+        "standard"
+      ],
+      "pair-3-5": [
+        "base",
+        "standard"
+      ],
+      "pair-3-5-b": [
+        "base",
+        "descending"
+      ],
+      "pair-3-5-c": [
+        "base",
+        "standard"
+      ],
+      "pair-3-5-d": [
+        "base",
+        "standard"
+      ],
+      "pair-3-5-e": [
+        "base",
+        "standard"
+      ],
+      "pair-4-1": [
+        "base",
+        "standard"
+      ],
+      "pair-4-1-b": [
+        "base",
+        "standard"
+      ],
+      "pair-4-1-c": [
+        "base",
+        "measured"
+      ],
+      "pair-4-1-d": [
+        "base",
+        "measured"
+      ],
+      "pair-4-1-e": [
+        "base",
+        "measured"
+      ],
+      "pair-4-2": [
+        "base",
+        "standard"
+      ],
+      "pair-4-2-b": [
+        "base",
+        "standard"
+      ],
+      "pair-4-2-c": [
+        "base",
+        "standard"
+      ],
+      "pair-4-2-d": [
+        "base",
+        "measured"
+      ],
+      "pair-4-2-e": [
+        "base",
+        "low"
+      ],
+      "pair-4-3-c": [
+        "base",
+        "measured"
+      ],
+      "pair-4-3-d": [
+        "base",
+        "standard"
+      ],
+      "pair-4-3-e": [
+        "phon-0.78",
+        "measured"
+      ],
+      "pair-4-4": [
+        "base",
+        "standard"
+      ],
+      "pair-4-4-c": [
+        "base",
+        "standard"
+      ],
+      "pair-4-5-b": [
+        "base",
+        "standard"
+      ],
+      "pair-4-5-c": [
+        "phon-0.78",
+        "standard"
+      ],
+      "pair-4-5-d": [
+        "base",
+        "standard"
+      ],
+      "pair-4-5-e": [
+        "phon-0.64",
+        "standard"
+      ],
+      "sandhi-woxiangmai": [
+        "base",
+        "low"
+      ],
+      "sandhi-yige": [
+        "base",
+        "measured"
+      ],
+      "sandhi-yiqi": [
+        "base",
+        "measured"
+      ],
+      "single-ma1": [
+        "base",
+        "standard"
+      ],
+      "single-ma2": [
+        "base",
+        "standard"
+      ],
+      "single-ma3": [
+        "phon-0.78",
+        "low"
+      ],
+      "single-mai3": [
+        "base",
+        "measured"
+      ],
+      "single-shi1": [
+        "base",
+        "standard"
+      ],
+      "single-shi2": [
+        "base",
+        "standard"
+      ]
+    },
     "items": 131,
     "mp3": "mono 24000 Hz 48k libmp3lame bitexact",
     "render_sample_rate": 24000,

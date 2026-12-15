@@ -23,10 +23,7 @@ EXTRA_TRAIN_VOICES: tuple[str, ...] = ("hsiaochen", "yunjhe", "hsiaoyu", "xiaobe
 ALL_VOICES: tuple[str, ...] = EVAL_VOICES + TRAIN_VOICES
 
 VOICE_NAMES: dict[str, str] = {
-    "female": "zh-CN-XiaoxiaoNeural",
-    "male": "zh-CN-YunxiNeural",
-    "yunyang": "zh-CN-YunyangNeural",
-    "xiaoyi": "zh-CN-XiaoyiNeural",
+    **audio_io.SYNTH_VOICES,
     "yunjian": "zh-CN-YunjianNeural",
     "yunxia": "zh-CN-YunxiaNeural",
     "hsiaochen": "zh-TW-HsiaoChenNeural",

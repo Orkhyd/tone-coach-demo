@@ -64,6 +64,8 @@ def _reference_payload(item: DrillItem, voice: str, result: dict[str, Any]) -> d
         "item_id": item.id,
         "voice": voice,
         "audio_url": _audio_url(item.hanzi, voice),
+        "speaker": result["speaker"],
+        "contour_verified": result["contour_verified"],
         "contour_points": result["contour_points"],
         "syllables": result["syllables"],
         "syllable_spans_norm": result["syllable_spans_norm"],

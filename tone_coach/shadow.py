@@ -12,6 +12,7 @@ from . import reference
 from .audio_io import load_wav_file
 from .curriculum import CURRICULUM_BY_ID, DrillItem
 from .reference import analyze_samples, resolve_voice, tts_wav
+from .reference_quality import reference_issues, screened_points
 from .uploads import decode, profile_from_form, read_upload, require_finite
 
 router = APIRouter()
@@ -271,6 +272,8 @@ async def native_analysis(item: DrillItem, voice: str) -> dict[str, Any]:
         path = await tts_wav(item.hanzi, voice)
         samples, sr = load_wav_file(path)
         result = await asyncio.to_thread(analyze_samples, samples, sr, item, profile, True)
+        issues = reference_issues(item.spoken_tones, result["syllables"])
+        result["contour_points"] = screened_points(result, issues)
         _native_cache[key] = result
         return result
 

@@ -15,6 +15,11 @@ VOICES = {
     "female": "zh-CN-XiaoxiaoNeural",
     "male": "zh-CN-YunxiNeural",
 }
+SYNTH_VOICES = {
+    **VOICES,
+    "xiaoyi": "zh-CN-XiaoyiNeural",
+    "yunyang": "zh-CN-YunyangNeural",
+}
 
 
 def decode_audio_to_wav_bytes(
@@ -83,7 +88,7 @@ async def generate_reference_tts(
 ) -> Path:
     import edge_tts
 
-    voice = VOICES.get(voice_key, VOICES["female"])
+    voice = SYNTH_VOICES.get(voice_key, VOICES["female"])
     digest = hashlib.sha1(f"{text}|{voice}|{rate}".encode()).hexdigest()[:16]
     wav_path = cache_dir / f"{digest}_{voice_key}.wav"
     if wav_path.exists() and wav_path.stat().st_size > 1000:
