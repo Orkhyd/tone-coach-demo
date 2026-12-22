@@ -3,7 +3,7 @@
 const progressConfig = {
   path: "/api/progress?days=30&weeks=12",
   ttlMs: 45000,
-  plotHeight: 40,
+  plotHeight: 56,
   plotPad: 4,
   ranges: [
     { id: "daily", label: "Daily", window: "the last 30 days", unit: "days", key: "daily" },
@@ -127,11 +127,11 @@ function progressRowMarkup(series, buckets, range) {
   const latest = lastIndex >= 0
     ? `<path class="progress-dot progress-dot-latest" d="M${progressX(lastIndex, count).toFixed(2)} ${progressY(values[lastIndex], max).toFixed(2)}h0"/>`
     : "";
-  const letter = series.tone ? toneLetterSvg(series.tone, "canonical", "tone-letter progress-letter") : "";
+  const letter = series.tone ? toneLetter(series.tone, "canonical", "tone-letter progress-letter") : "";
   const shown = lastIndex >= 0 ? values[lastIndex] : null;
   const status = shown !== null && !series.count ? statusForScore(shown) : "none";
-  return `<div class="progress-row" data-series="${series.id}">
-    <div class="progress-label" aria-hidden="true"><span class="progress-name">${letter}${escapeHtml(series.short)}</span><span class="progress-value" data-status="${status}">${progressFormat(shown, series)}</span></div>
+  return `<div class="progress-row" data-series="${series.id}"${series.tone ? ` data-tone="${series.tone}"` : ""}>
+    <div class="progress-label" aria-hidden="true"><span class="progress-name">${letter}${escapeHtml(series.tone ? fieldName(series.tone) : series.short)}</span><span class="progress-value" data-status="${status}">${progressFormat(shown, series)}</span></div>
     <svg class="progress-plot" viewBox="0 0 100 ${progressConfig.plotHeight}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(progressSummary(series, values, range, buckets))}"><line class="progress-base" x1="0" x2="100" y1="${baseline}" y2="${baseline}"/><line class="progress-mid" x1="0" x2="100" y1="${middle}" y2="${middle}"/>${lines}${dots}${latest}</svg>
   </div>`;
 }
@@ -163,7 +163,7 @@ function progressBodyMarkup() {
     return `<p class="insights-quiet">Progress charts need Tower. They come back when it is reachable.</p>`;
   }
   if (!progressState.data) {
-    if (progressState.status === "error") return `<p class="insights-quiet">${escapeHtml(progressState.error || "Progress could not load.")} <button class="key key-small key-ghost" type="button" data-progress-retry>try again</button></p>`;
+    if (progressState.status === "error") return `<p class="insights-quiet">${escapeHtml(progressState.error || "Progress could not load.")} <button class="key key-small key-ghost" type="button" data-progress-retry>Try again</button></p>`;
     return `<p class="insights-quiet">Loading progress…</p>`;
   }
   const buckets = progressBuckets();

@@ -135,8 +135,8 @@ function sprintRunMarkup() {
   const reason = step.reason ? `<span class="sprint-reason">${escapeHtml(String(step.reason))}</span>` : "";
   const mode = sprintModes[step.mode] || "speak";
   const lead = between
-    ? `<button class="key key-primary sprint-next" type="button" id="sprint-next" data-sprint="next"><span>${last ? "finish" : "next"}</span><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button>`
-    : `<button class="key key-ghost" type="button" data-sprint="skip">Skip</button>`;
+    ? `<button class="key key-primary sprint-lead" type="button" data-sprint="next">${last ? "Finish" : "Next"}</button>`
+    : `<button class="key key-ghost sprint-lead" type="button" data-sprint="skip">Skip</button>`;
   return `<div class="sprint-run">
     <div class="sprint-line">
       <span class="sprint-title">${escapeHtml(sprintState.title)}</span>
@@ -188,8 +188,8 @@ function sprintSummaryMarkup() {
     ${streak > 0 ? `<p class="sprint-streak">${streak}-day streak</p>` : ""}
     ${sprintPipsMarkup(true)}
     <div class="sprint-actions sprint-summary-actions">
-      <button class="key key-ghost" type="button" data-sprint="close">close</button>
-      <button class="key key-primary" type="button" data-sprint="again" id="sprint-again">again</button>
+      <button class="key" type="button" data-sprint="close">Close</button>
+      <button class="key key-primary" type="button" data-sprint="again" id="sprint-again">Go again</button>
     </div>
   </section>`;
 }
@@ -199,6 +199,23 @@ function sprintRender() {
   els.sprintBar.hidden = false;
   els.sprintBar.dataset.phase = sprintState.phase;
   els.sprintBar.innerHTML = sprintState.phase === "summary" ? sprintSummaryMarkup() : sprintRunMarkup();
+  sprintSyncNext();
+}
+
+function sprintSyncNext() {
+  if (!els.itemNextLabel) return;
+  const running = sprintState.active && sprintState.phase !== "summary";
+  const between = sprintState.phase === "between";
+  const last = sprintState.index >= sprintState.steps.length - 1;
+  els.itemNextLabel.textContent = !running ? "Next" : !between ? "Skip" : last ? "Finish" : "Next";
+  els.itemNext.setAttribute("aria-label", !running ? "Next drill" : !between ? "Skip this step" : last ? "Finish the sprint" : "Next step");
+}
+
+function sprintStepOn() {
+  if (!sprintState.active || sprintState.phase === "summary") return false;
+  if (sprintState.phase === "between") sprintAdvance();
+  else sprintSkip();
+  return true;
 }
 
 function sprintFocus(id) {
@@ -217,7 +234,7 @@ function sprintComplete(token, record) {
   sprintState.results[sprintState.index] = record;
   sprintState.phase = "between";
   sprintRender();
-  sprintFocus("sprint-next");
+  if (els.itemNext && typeof els.itemNext.focus === "function") els.itemNext.focus({ preventScroll: true });
   if (!sprintReducedMotion() && sprintStatus(record) === "great") {
     sprintState.timer = window.setTimeout(() => {
       if (sprintState.active && token === sprintState.token && sprintState.phase === "between") sprintAdvance();
@@ -331,6 +348,7 @@ function sprintStop() {
     els.sprintBar.hidden = true;
     els.sprintBar.innerHTML = "";
   }
+  sprintSyncNext();
 }
 
 async function sprintStart() {

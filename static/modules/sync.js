@@ -559,10 +559,10 @@ function syncPinnedLegend(row) {
 
 function syncRowMarkup(row) {
   const hanzi = syncNormalizeHanzi(row.hanzi);
-  const tones = (String(row.pinyin).match(/[1-5]/g) || []).map((digit) => toneLetterSvg(Number(digit), undefined)).join("");
+  const tones = (String(row.pinyin).match(/[1-5]/g) || []).map((digit, index) => `<span class="block" data-tone="${digit}">${Array.from(hanzi)[index] ? `<span class="block-han" lang="zh-Hans">${escapeHtml(Array.from(hanzi)[index])}</span>` : toneShape(Number(digit))}</span>`).join("");
   const label = hanzi || row.pinyin;
   const id = escapeHtml(row.id);
-  return `<li><div class="saved-row"><button class="drill-row" type="button" data-saved-id="${id}"><span class="drill-row-han">${hanzi ? escapeHtml(hanzi) : `<span class="saved-tones">${tones}</span>`}</span><span class="drill-row-text"><span class="drill-row-pinyin">${escapeHtml(row.pinyin)}</span><span class="drill-row-gloss">${escapeHtml(syncPinnedLegend(row))}</span></span></button><button class="key key-icon key-ghost" type="button" data-saved-remove="${id}" aria-label="Remove ${escapeHtml(label)} from pinned phrases"><svg class="icon" aria-hidden="true"><use href="#icon-trash"/></svg></button></div></li>`;
+  return `<li><div class="saved-row"><button class="drill-row" type="button" data-saved-id="${id}"><span class="blocks drill-row-han">${tones}</span><span class="drill-row-text"><span class="drill-row-pinyin">${escapeHtml(row.pinyin)}</span><span class="drill-row-gloss">${escapeHtml(syncPinnedLegend(row))}</span></span></button><button class="key key-icon key-ghost" type="button" data-saved-remove="${id}" aria-label="Remove ${escapeHtml(label)} from pinned phrases"><svg class="icon" aria-hidden="true"><use href="#icon-trash"/></svg></button></div></li>`;
 }
 
 function syncRenderSaved() {

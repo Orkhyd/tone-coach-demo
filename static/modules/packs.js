@@ -44,7 +44,7 @@ function packsRowMarkup(item) {
   const current = state.current === item && state.custom?.item !== item;
   const label = `${item.hanzi} ${spokenPinyin(item)}, ${item.english}. ${status}`;
   return `<li><button class="drill-row" type="button" data-item-id="${escapeHtml(item.id)}" data-current="${current}" aria-label="${escapeHtml(label)}">
-    <span class="drill-row-han" lang="zh-Hans">${escapeHtml(item.hanzi)}</span>
+    ${toneBlocks(item.syllables, { className: "drill-row-han" })}
     <span class="drill-row-text"><span class="drill-row-pinyin">${written}${escapeHtml(spokenPinyin(item))}</span><span class="drill-row-gloss">${escapeHtml(item.english)}</span></span>
     <span class="mastery-pill" data-mastery="${level}">${entry ? entry.ema : "—"}</span>
   </button></li>`;

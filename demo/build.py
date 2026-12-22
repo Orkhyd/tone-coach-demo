@@ -77,7 +77,7 @@ STATIC_SUBSTITUTIONS: dict[str, tuple[tuple[str, str], ...]] = {
 INDEX_REMOVALS: tuple[tuple[str, str], ...] = (
     (
         "tab packs",
-        '      <button class="tab" role="tab" type="button" id="tab-packs" aria-controls="panel-packs" aria-selected="false" tabindex="-1" data-tab="packs">packs</button>\n',
+        '      <button class="tab" role="tab" type="button" id="tab-packs" aria-controls="panel-packs" aria-selected="false" tabindex="-1" data-tab="packs">Packs</button>\n',
     ),
     (
         "talk nav",
@@ -85,27 +85,23 @@ INDEX_REMOVALS: tuple[tuple[str, str], ...] = (
     ),
     (
         "tab sandbox",
-        '      <button class="tab" role="tab" type="button" id="tab-custom" aria-controls="panel-custom" aria-selected="false" tabindex="-1" data-tab="custom">sandbox</button>\n',
+        '      <button class="tab" role="tab" type="button" id="tab-custom" aria-controls="panel-custom" aria-selected="false" tabindex="-1" data-tab="custom">Sandbox</button>\n',
     ),
     (
         "hum key",
-        '        <button class="key key-hum" id="play-hum" type="button" aria-keyshortcuts="H" aria-label="Hum the pure target pitch" disabled>\n          <svg class="icon" aria-hidden="true"><use href="#icon-hum"/></svg>\n          <span class="key-hum-label">hum</span>\n        </button>\n',
+        '        <button class="key key-hum" id="play-hum" type="button" aria-keyshortcuts="H" aria-label="Hum the pure target pitch" disabled>\n          <svg class="icon" aria-hidden="true"><use href="#icon-hum"/></svg>\n          <span class="key-hum-label">Hum</span>\n        </button>\n',
     ),
     ("hum legend", "      <span><kbd>h</kbd> hum</span>\n"),
 )
 
+FONT_LICENSE = "fonts/OFL-onest-noto-sans-sc.txt"
 TESTSET_ENTRY_START = '    <section class="testset-entry" aria-labelledby="testset-entry-title">\n'
 TESTSET_ENTRY_END = "    </section>\n"
 TESTSET_DIALOG_START = '<dialog class="insights testset" id="testset-dialog"'
 TESTSET_DIALOG_END = "</dialog>\n\n"
 
-FONT_TAGS = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap">\n'
-)
-STYLES_LINK = '<link rel="stylesheet" href="/static/surfaces.css?v=10">\n'
-FIRST_MODULE_SCRIPT = '<script defer src="/static/modules/sync.js?v=10"></script>\n'
+STYLES_LINK = '<link rel="stylesheet" href="/static/surfaces.css?v=11">\n'
+FIRST_MODULE_SCRIPT = '<script defer src="/static/modules/sync.js?v=11"></script>\n'
 CHARSET_META = '<meta charset="utf-8">\n'
 VOICE_LABELS = (
     ("female", '<span lang="zh-Hans" class="voice-han">女</span> Female</span>'),
@@ -196,11 +192,10 @@ def rewrite_voice_switch(page: str, voices: dict[str, Any]) -> str:
 
 def rewrite_index(source: str, base: str, voices: dict[str, Any]) -> str:
     page = source
-    page = replace_once(page, FONT_TAGS, f'<link rel="stylesheet" href="{base}fonts/fonts.css">\n', "google fonts tags")
     page = replace_once(
         page,
         STYLES_LINK,
-        STYLES_LINK + f'<link rel="stylesheet" href="{base}demo.css">\n<script src="{base}boot.js?v=10"></script>\n',
+        STYLES_LINK + f'<link rel="stylesheet" href="{base}demo.css">\n<script src="{base}boot.js?v=11"></script>\n',
         "styles link",
     )
     page = replace_once(
@@ -211,7 +206,7 @@ def rewrite_index(source: str, base: str, voices: dict[str, Any]) -> str:
     )
     for module in OMITTED_MODULES:
         page = replace_once(
-            page, f'<script defer src="/static/modules/{module}.js?v=10"></script>\n', "", f"script {module}"
+            page, f'<script defer src="/static/modules/{module}.js?v=11"></script>\n', "", f"script {module}"
         )
     for label, block in INDEX_REMOVALS:
         page = replace_once(page, block, "", label)
@@ -354,13 +349,19 @@ def write(dist: Path, rel: str, data: bytes) -> None:
     target.write_bytes(data)
 
 
+def shipped_fonts() -> set[str]:
+    css = (ROOT / "static" / "styles.css").read_text(encoding="utf-8")
+    return {*re.findall(r"/static/(fonts/[\w.-]+\.woff2)", css), FONT_LICENSE}
+
+
 def static_files(base: str) -> dict[str, bytes]:
     out: dict[str, bytes] = {}
+    fonts = shipped_fonts()
     skipped = {"index.html", "manifest.webmanifest", *(f"modules/{m}.js" for m in OMITTED_MODULES)}
     source_root = ROOT / "static"
     for path in sorted(source_root.rglob("*")):
         rel = path.relative_to(source_root).as_posix()
-        if not path.is_file() or rel in skipped:
+        if not path.is_file() or rel in skipped or (rel.startswith("fonts/") and rel not in fonts):
             continue
         data = path.read_bytes()
         if path.suffix in {".js", ".css"}:
@@ -413,9 +414,6 @@ def collect(base: str) -> dict[str, bytes]:
     for web in sorted((DEMO / "web").iterdir()):
         if web.is_file():
             files[web.name] = web.read_bytes()
-    for font in sorted((DEMO / "fonts").iterdir()):
-        if font.is_file() and font.name != "coverage.json":
-            files[f"fonts/{font.name}"] = font.read_bytes()
     files["curriculum.json"] = (json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
     files["engine.zip"] = build_engine_zip()
     files.update(voice_files(voices, payload["items"]))

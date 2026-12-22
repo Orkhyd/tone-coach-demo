@@ -73,9 +73,8 @@ function blindToneOptions(index) {
 }
 
 function blindChoiceMarkup(row, tone, selected, focusable) {
-  const label = tone === 5 ? "neutral" : `T${tone}`;
-  const aria = tone === 5 ? "neutral tone" : `tone ${tone}`;
-  return `<button type="button" class="blind-choice" role="radio" aria-checked="${selected}" aria-label="${aria}" tabindex="${focusable ? 0 : -1}" data-row="${row}" data-tone="${tone}">${toneLetterSvg(tone, tone === 5 ? "neutral" : "canonical")}<span class="blind-choice-text">${label}</span></button>`;
+  const aria = tone === 5 ? "neutral tone" : `tone ${tone}, ${fieldName(tone)}`;
+  return `<button type="button" class="blind-choice" role="radio" aria-checked="${selected}" aria-label="${aria}" tabindex="${focusable ? 0 : -1}" data-row="${row}" data-tone="${tone}">${toneShape(tone, tone === 5 ? "neutral" : "canonical")}<span class="blind-choice-text"><b>${tone}</b> ${fieldName(tone)}</span></button>`;
 }
 
 function blindRowMarkup(item, index) {
@@ -86,15 +85,17 @@ function blindRowMarkup(item, index) {
 
 function blindQuizMarkup(item) {
   return `
-    <h2 class="blind-heading" id="blind-heading">Which tones did you hear?</h2>
-    <button type="button" class="key blind-replay" data-action="replay">
-      <svg class="icon" aria-hidden="true"><use href="#icon-speaker"/></svg>
-      <span>play again</span>
-    </button>
-    <div class="blind-rows">${item.syllables.map((_, index) => blindRowMarkup(item, index)).join("")}</div>
+    <div class="blind-head">
+      <h2 class="blind-heading" id="blind-heading">Which ${item.syllables.length === 1 ? "shape" : "shapes"} did you hear?</h2>
+      <button type="button" class="key blind-replay" data-action="replay">
+        <svg class="icon" aria-hidden="true"><use href="#icon-speaker"/></svg>
+        <span>Play again</span>
+      </button>
+    </div>
+    <div class="blind-rows" data-count="${item.syllables.length}">${item.syllables.map((_, index) => blindRowMarkup(item, index)).join("")}</div>
     <div class="blind-actions">
-      <button type="button" class="key key-primary blind-check" data-action="check" disabled>Check tones</button>
-      <button type="button" class="key key-ghost" data-action="exit">Exit listen first</button>
+      <button type="button" class="key key-ghost" data-action="exit">Leave listen first</button>
+      <button type="button" class="key key-primary blind-check" data-action="check" disabled>Check</button>
     </div>
   `;
 }
@@ -151,34 +152,30 @@ function blindEarSentence(item, answers) {
     if (count === 2) return "Your ear caught both tones.";
     return `Your ear caught all ${count} tones.`;
   }
-  const label = (tone) => (tone === 5 ? "neutral" : `T${tone}`);
-  const parts = wrong.map((entry) => `${label(entry.heard)} where it was ${label(entry.actual)}`);
+  const parts = wrong.map((entry) => `${fieldName(entry.heard)} where it was ${fieldName(entry.actual)}`);
   return `Your ear heard ${parts.join(", and ")}.`;
 }
 
 function blindResultMarkup(syllable, index, answer) {
   const actual = syllable.spoken_tone;
   const correct = answer === actual;
-  const variant = actual === 5 ? "neutral" : syllable.tone_variant === "half3" ? "half3" : "canonical";
-  const actualLabel = actual === 5 ? "neutral" : `T${actual}`;
-  const heardLabel = answer === 5 ? "neutral" : `T${answer}`;
-  const text = correct ? "heard right" : `it was ${actualLabel}`;
-  const yours = correct ? "" : `<span class="blind-result-yours">you heard ${heardLabel}</span>`;
-  return `<li class="blind-result" data-correct="${correct}"><span class="blind-result-syllable"><span class="blind-result-han" lang="zh-Hans">${escapeHtml(syllable.hanzi || "")}</span><span class="blind-result-pinyin">${escapeHtml(syllable.pinyin_spoken)}</span></span>${toneLetterSvg(actual, variant)}<span class="blind-result-text">${escapeHtml(text)}</span>${yours}</li>`;
+  const text = correct ? `Yes, ${fieldName(actual, syllable.tone_variant)}` : `It was ${fieldName(actual, syllable.tone_variant)}`;
+  const yours = correct ? "" : `<span class="blind-result-yours">you heard ${fieldName(answer)}</span>`;
+  return `<li class="blind-result" data-correct="${correct}">${toneBlocks([syllable], { shape: true, className: "blind-result-han" })}<span class="blind-result-text">${escapeHtml(text)}</span>${yours}</li>`;
 }
 
 function blindRevealMarkup(item, answers) {
   const chips = item.syllables.map((syllable, index) => blindResultMarkup(syllable, index, answers[index])).join("");
   return `
-    <h2 class="blind-heading">what you heard</h2>
-    <ul class="blind-results">${chips}</ul>
+    <h2 class="blind-heading visually-hidden">What you heard</h2>
     <p class="blind-ear" role="status" data-correct="${blindState.earCorrect}">${escapeHtml(blindEarSentence(item, answers))}</p>
+    <ul class="blind-results">${chips}</ul>
     <div class="blind-actions">
       <button type="button" class="key key-primary blind-speak" data-action="speak" aria-pressed="false">
         <svg class="icon blind-speak-icon" aria-hidden="true"><use href="#icon-mic"/></svg>
-        <span class="blind-speak-label">now speak it</span>
+        <span class="blind-speak-label">Now say it</span>
       </button>
-      <button type="button" class="key key-ghost" data-action="exit">Exit listen first</button>
+      <button type="button" class="key key-ghost" data-action="exit">Leave listen first</button>
     </div>
   `;
 }
@@ -190,7 +187,7 @@ function blindSyncSpeak() {
   const recording = blindRecording();
   const label = button.querySelector(".blind-speak-label");
   const icon = button.querySelector(".blind-speak-icon use");
-  if (label) label.textContent = recording ? "stop" : "now speak it";
+  if (label) label.textContent = recording ? "Stop" : "Now say it";
   if (icon) icon.setAttribute("href", recording ? "#icon-stop" : "#icon-mic");
   button.setAttribute("aria-pressed", String(recording));
   button.disabled = state.busy && !recording;
@@ -203,6 +200,7 @@ function blindCheck() {
   blindState.earCorrect = item.syllables.every((syllable, index) => blindState.answers[index] === syllable.spoken_tone);
   blindState.phase = "revealed";
   blindSetFlag("revealed");
+  renderScope();
   blindRestoreTitle();
   blindRestoreStaffLabel();
   els.blindPanel.innerHTML = blindRevealMarkup(item, blindState.answers);
@@ -232,6 +230,7 @@ function blindStop() {
   blindState.completed = false;
   blindState.earCorrect = false;
   blindSetFlag("off");
+  renderScope();
   blindRestoreStaffLabel();
   if (els.blindPanel) {
     els.blindPanel.hidden = true;
@@ -257,6 +256,7 @@ function blindStart(item = state.current, { onComplete } = {}) {
   blindState.completed = false;
   blindState.earCorrect = false;
   blindSetFlag("hidden");
+  renderScope();
   blindHideStaffLabel();
   blindRender();
   document.title = blindConfig.hiddenTitle;

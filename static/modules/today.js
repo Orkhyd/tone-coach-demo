@@ -6,7 +6,7 @@ const todayConfig = {
   firstTones: [1, 2, 3, 4],
   secondTones: [1, 2, 3, 4, 5],
   modes: { speak: ["mic", "Speak"], listen_echo: ["ear", "Listen"], duel: ["duel", "Duels"] },
-  staff: { width: 300, height: 56, pad: 5 },
+  staffHeight: 190,
 };
 
 const todayState = { plan: null, loading: false, stale: true, token: 0, lastTake: null, section: 1 };
@@ -37,28 +37,20 @@ function todayComposition(steps) {
 }
 
 function todayToneMarkup(item) {
-  if (!item || item.syllables.length > 4) return "";
+  if (!item) return todayConfig.firstTones.map((tone) => `<div class="hero-field" data-tone="${tone}">${toneShape(tone, "canonical")}<span class="hero-name">${fieldName(tone)}</span></div>`).join("");
   return item.syllables.map((syllable, index) => {
     const tone = syllable.spoken_tone;
-    const label = toneLabel(tone, syllable.tone_variant);
-    const caption = syllable.lexical_tone && syllable.lexical_tone !== tone ? `T${syllable.lexical_tone} → ${label}` : label;
-    const curve = targetCurve(tone, syllable.tone_variant, item.syllables[index - 1]?.spoken_tone);
-    const line = polylinePath(curve.map((level, i) => [8 + 84 * i / (curve.length - 1), 55 - level * 10]));
-    return `<div class="entry-tone">
-      <svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
-        <path class="mini-line" d="M0 5H100M0 15H100M0 25H100M0 35H100M0 45H100"/>
-        <path class="entry-curve" d="${line}"/>
-      </svg>
-      <span>${escapeHtml(caption)}</span>
+    const previous = item.syllables[index - 1]?.spoken_tone;
+    const curve = targetCurve(tone, syllable.tone_variant, previous);
+    const mean = curve.reduce((total, chao) => total + chao, 0) / curve.length;
+    const caption = fieldCaption({ tone, variant: syllable.tone_variant, written: syllable.lexical_tone }, fieldsConfig.longerLineFrom);
+    return `<div class="hero-field" data-tone="${fieldTone(tone, syllable.tone_variant)}" data-room="${mean < 3 ? "above" : "below"}">
+      ${toneShape(tone, syllable.tone_variant, previous)}
+      <span class="hero-pinyin">${escapeHtml(syllable.pinyin_spoken)}</span>
+      <span class="hero-name">${escapeHtml(caption)}</span>
+      <span class="hero-han" lang="zh-Hans">${escapeHtml(syllable.hanzi || "")}</span>
     </div>`;
   }).join("");
-}
-
-function todayHanziLength(text) {
-  const length = Array.from(String(text || "")).length;
-  if (length <= 2) return "";
-  if (length <= 4) return String(length);
-  return "long";
 }
 
 async function todayLoadPlan() {
@@ -90,10 +82,11 @@ function todayRenderEntry() {
   if (!steps.length) {
     if (!todayState.loading && todayReady()) {
       todayEls.hanzi.textContent = "";
+      todayEls.lead.textContent = "";
       todayEls.pinyin.textContent = "Nothing to plan yet";
       todayEls.numbered.textContent = "";
       todayEls.gloss.textContent = "";
-      todayEls.tones.innerHTML = "";
+      todayEls.tones.innerHTML = todayToneMarkup(null);
       todayEls.plan.innerHTML = "";
       todayEls.budget.textContent = "";
     }
@@ -102,10 +95,9 @@ function todayRenderEntry() {
   const step = todayEntryStep(steps);
   const item = step ? state.byId.get(step.item_id) : null;
   const minutes = Math.max(1, Math.round((todayTakes(steps) * todayConfig.secondsPerTake) / 60));
-  todayEls.budget.textContent = `${steps.length} steps · ~${minutes} min`;
-  const length = item ? todayHanziLength(item.hanzi) : "";
-  if (length) todayEls.hanzi.dataset.len = length;
-  else delete todayEls.hanzi.dataset.len;
+  todayEls.budget.textContent = `${steps.length} steps, about ${minutes} min`;
+  todayEls.lead.textContent = item ? "Starts with" : "";
+  todayEls.tones.dataset.count = String(item ? item.syllables.length : todayConfig.firstTones.length);
   todayEls.hanzi.textContent = item ? item.hanzi || spokenPinyin(item) : "";
   todayEls.pinyin.textContent = item ? spokenPinyin(item) : "Ear checks first";
   todayEls.numbered.textContent = item ? item.pinyin_numbered || "" : "";
@@ -205,7 +197,6 @@ function todayCompactTake(item, result) {
   const round = (value) => (Number.isFinite(value) ? Math.round(value * 1000) / 1000 : null);
   let voice = [];
   let syllables = [];
-  let view = { start: 0, end: 1 };
   if (model && model.mode === "result") {
     const stride = Math.max(1, Math.ceil(model.voice.length / 120));
     voice = model.voice.filter((_, index) => index % stride === 0).map((point) => [round(point.x), round(point.chao)]);
@@ -213,9 +204,15 @@ function todayCompactTake(item, result) {
       start: round(syllable.span.start),
       end: round(syllable.span.end),
       status: syllable.status || "close",
+      label: syllable.label,
+      pinyin: syllable.pinyin,
+      tone: syllable.tone,
+      variant: syllable.variant,
+      heard: syllable.heard,
+      score: round(syllable.score),
+      unsure: syllable.unsure,
       target: (syllable.target || []).filter((_, index, list) => list.length <= 20 || index % Math.ceil(list.length / 20) === 0).map(round),
     }));
-    view = { start: round(model.view.start), end: round(model.view.end) };
   }
   const score = Math.round(Number(result.overall_score) || 0);
   return {
@@ -227,7 +224,6 @@ function todayCompactTake(item, result) {
     status: statusForScore(score),
     summary: String(result.summary || ""),
     at: new Date().toISOString(),
-    view,
     syllables,
     voice,
   };
@@ -242,28 +238,41 @@ function todayOnAnalysis(payload) {
   writeStore(todayConfig.storeKey, todayState.lastTake);
 }
 
-function todayStaffMarkup(record) {
-  const { width, height, pad } = todayConfig.staff;
-  const span = Math.max(0.01, (record.view.end ?? 1) - (record.view.start ?? 0));
-  const x = (norm) => (((norm - (record.view.start ?? 0)) / span) * width).toFixed(1);
-  const y = (chao) => (pad + ((5.5 - clamp(chao, 0.6, 5.4)) / 5) * (height - pad * 2)).toFixed(1);
-  const lines = [1, 2, 3, 4, 5].map((level) => `<line class="mini-line" x1="0" x2="${width}" y1="${y(level)}" y2="${y(level)}"/>`).join("");
-  const targets = record.syllables.map((syllable) => {
-    const values = syllable.target.filter((value) => value !== null);
-    if (values.length < 2) return "";
-    const step = (syllable.end - syllable.start) / (values.length - 1);
-    const path = values.map((value, index) => `${index ? "L" : "M"}${x(syllable.start + index * step)} ${y(value)}`).join("");
-    return `<path class="mini-target" d="${path}"/>`;
-  }).join("");
-  const model = {
-    voice: record.voice.map(([px, chao]) => ({ x: px, chao })),
-    syllables: record.syllables.map((syllable) => ({ span: { start: syllable.start, end: syllable.end }, status: syllable.status })),
-  };
-  const voices = voiceSegments(model).map((segment) => {
-    const path = segment.points.map((point, index) => `${index ? "L" : "M"}${x(point.x)} ${y(point.chao)}`).join("");
-    return `<path class="mini-voice" data-status="${escapeHtml(segment.status)}" d="${path}"/>`;
-  }).join("");
-  return `<svg class="mini-staff" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${lines}${targets}${voices}</svg>`;
+function todayTakeSyllables(record) {
+  const item = state.byId.get(record.itemId);
+  const voice = (record.voice || []).map(([x, chao]) => ({ x, chao }));
+  return record.syllables.map((syllable, index) => {
+    const known = item?.syllables[index];
+    const span = { start: syllable.start, end: syllable.end };
+    return {
+      ...syllable,
+      tone: syllable.tone ?? known?.spoken_tone,
+      variant: syllable.variant ?? known?.tone_variant,
+      label: "",
+      pinyin: syllable.pinyin ?? known?.pinyin_spoken ?? "",
+      status: Number.isFinite(syllable.score) || syllable.unsure ? syllable.status : null,
+      target: syllable.target.filter((value) => value !== null),
+      voice: fieldRuns(voice, span),
+    };
+  }).filter((syllable) => syllable.target.length > 1);
+}
+
+function todayStaffMarkup(record, width) {
+  const syllables = todayTakeSyllables(record);
+  if (!syllables.length) return "";
+  const field = width / syllables.length;
+  const geometry = fieldGeometry(field, todayConfig.staffHeight);
+  return syllables.map((syllable, index) => fieldMarkup(syllable, geometry, { x: index * field, index })).join("");
+}
+
+function todayDrawTake() {
+  const staff = document.getElementById("today-take-staff");
+  const record = todayState.lastTake;
+  if (!staff || !record) return;
+  const width = staff.clientWidth;
+  if (!width) return;
+  staff.setAttribute("viewBox", `0 0 ${width} ${todayConfig.staffHeight}`);
+  staff.innerHTML = todayStaffMarkup(record, width);
 }
 
 function todayRenderTake() {
@@ -271,14 +280,14 @@ function todayRenderTake() {
   const record = todayState.lastTake;
   const heading = `<h2 class="run-head" id="today-take-title">Last take</h2>`;
   if (!record || !record.hanzi) {
-    todayEls.take.innerHTML = `${heading}<p class="take-note" data-empty="true">Record a word to see your pitch, score and next tip here.</p>`;
+    todayEls.take.innerHTML = `${heading}<p class="take-note" data-empty="true">Say a word and your pitch, score and next tip show up here.</p>`;
     return;
   }
   const pinyin = record.written
     ? `${escapeHtml(record.written)} → <b>${escapeHtml(record.said)}</b>`
     : `<b>${escapeHtml(record.said)}</b>`;
   const label = `Practise ${record.hanzi} again, last scored ${record.score}`;
-  const staff = record.syllables && record.syllables.length && record.voice && record.voice.length ? todayStaffMarkup(record) : "";
+  const staff = record.syllables && record.syllables.length && record.voice && record.voice.length ? `<svg class="take-staff" id="today-take-staff" height="${todayConfig.staffHeight}" aria-hidden="true" focusable="false"></svg>` : "";
   todayEls.take.innerHTML = `${heading}
     <div class="take-line">
       <button class="take-word" type="button" data-today-take="${escapeHtml(record.itemId)}" aria-label="${escapeHtml(label)}">
@@ -289,6 +298,7 @@ function todayRenderTake() {
     </div>
     ${staff}
     ${record.summary ? `<p class="take-note">${escapeHtml(record.summary)}</p>` : ""}`;
+  todayDrawTake();
 }
 
 function todayOnTakeClick(event) {
@@ -318,11 +328,12 @@ function todayRenderRoster() {
     const label = row.ema === null
       ? `Tones ${pairLabel(row.key)}, not tried yet`
       : `Tones ${pairLabel(row.key)}, running score ${row.ema} across ${row.tried} of ${row.total} words`;
-    const word = pairPick(row.key)?.hanzi || "";
-    const score = row.ema === null ? "" : `<b>${row.ema}</b>`;
+    const pick = pairPick(row.key);
+    const word = pick?.hanzi || "";
+    const score = row.ema === null ? "" : `<b class="mastery-pill" data-mastery="${status}">${row.ema}</b>`;
     return `<button class="roster-cell" type="button" data-today-pair="${escapeHtml(row.key)}" data-status="${status}" aria-label="${escapeHtml(`${word}, ${label}`)}">
-      <span class="roster-han" lang="zh-Hans">${escapeHtml(word)}</span>
-      <span class="roster-result">${escapeHtml(pairLabel(row.key))}${score}</span>
+      ${pick ? toneBlocks(pick.syllables, { shape: true, className: "roster-han" }) : ""}
+      <span class="roster-result"><span>${escapeHtml(pairLabel(row.key))}</span>${score}</span>
     </button>`;
   }).join("");
 }
@@ -344,9 +355,9 @@ function todayThumbMarkup(first, current) {
   });
   const tried = cells.filter((cell) => cell.ema !== null);
   const weakest = tried.slice().sort((a, b) => a.ema - b.ema)[0];
-  const label = `Tone ${first} first: ${tried.length} of ${cells.length} pairs tried${weakest ? `, weakest ${pairLabel(weakest.key)} at ${weakest.ema}` : ""}`;
+  const label = `Tone ${first} first, ${fieldName(first)}: ${tried.length} of ${cells.length} pairs tried${weakest ? `, weakest ${pairLabel(weakest.key)} at ${weakest.ema}` : ""}`;
   const marks = cells.map((cell) => `<i data-status="${cell.status}" data-depth="${cell.depth}"></i>`).join("");
-  return `<button class="thumb-tab" type="button" data-thumb="${first}" aria-label="${escapeHtml(label)}"${current ? ` aria-current="true"` : ""}><span class="thumb-n" aria-hidden="true">${toneLetterSvg(first)}T${first}</span><span class="thumb-cells" aria-hidden="true">${marks}</span></button>`;
+  return `<button class="thumb-tab" type="button" data-tone="${first}" data-thumb="${first}" aria-label="${escapeHtml(label)}"${current ? ` aria-current="true"` : ""}>${toneShape(first, "canonical")}<span class="thumb-n" aria-hidden="true">${fieldName(first)}</span><span class="thumb-cells" aria-hidden="true">${marks}</span></button>`;
 }
 
 function todayRenderThumbs() {
@@ -454,6 +465,7 @@ function todayRender() {
 function todayOnView({ name }) {
   if (name === "today") {
     todayRender();
+    todayDrawTake();
     return;
   }
   if (name === "drills" && state.current && state.current.category === "pair" && state.current.pair_key) {
@@ -477,7 +489,7 @@ function todayOnCurriculum() {
 
 function todayInit() {
   const ids = {
-    entry: "today-entry", budget: "today-budget", hanzi: "today-hanzi", pinyin: "today-pinyin", numbered: "today-numbered",
+    entry: "today-entry", lead: "today-lead", budget: "today-budget", hanzi: "today-hanzi", pinyin: "today-pinyin", numbered: "today-numbered",
     gloss: "today-gloss", tones: "today-tones", plan: "today-plan", start: "today-start", startLabel: "today-start-label", strips: "today-strips", take: "today-take",
     roster: "today-roster", rosterCount: "today-roster-count", rosterTitle: "today-roster-title", toc: "today-toc", thumbs: "today-thumbs", drillThumbs: "drills-thumbs",
   };
@@ -493,6 +505,7 @@ function todayInit() {
   todayEls.toc.addEventListener("click", todayOnTocClick);
   if (todayEls.thumbs) todayEls.thumbs.addEventListener("click", todayOnThumbClick);
   if (todayEls.drillThumbs) todayEls.drillThumbs.addEventListener("click", todayOnThumbClick);
+  window.addEventListener("resize", todayDrawTake);
   onHook("view", todayOnView);
   onHook("server", todayOnServer);
   onHook("curriculum", todayOnCurriculum);

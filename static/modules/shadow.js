@@ -16,12 +16,10 @@ const shadowConfig = {
   echoMinVoiceMs: 150,
   readyTimeoutMs: 3500,
   playingTimeoutMs: 400,
-  staffHeight: 260,
-  stripHeight: 182,
-  laneGap: 30,
-  laneMinSpacing: 40,
-  barTop: 10,
-  barHalf: 30,
+  staffHeight: 340,
+  stripHeight: 172,
+  barTop: 16,
+  barHalf: 34,
   barMaxRatio: 2,
   verdictLabels: { even: "even", rushed: "rushed", dragged: "dragged" },
   pauseLabels: { extra: "extra pause", missing: "no pause", matched: "pause" },
@@ -469,11 +467,11 @@ function shadowTogglePlayer(kind, button) {
 function shadowHeadMarkup(keys) {
   const mode = shadowModeConfig(shadowState.mode);
   const tag = shadowState.phase === "result" && shadowState.result ? `<span class="shadow-tag">${escapeHtml(mode.label)} · ${shadowState.result.voice === "male" ? "男 Yunxi" : "女 Xiaoxiao"}</span>` : "";
-  return `<div class="shadow-head"><h2 class="shadow-title">shadowing${tag}</h2><div class="shadow-head-keys">${keys}</div></div>`;
+  return `<div class="shadow-head"><h2 class="shadow-title">Shadowing${tag}</h2><div class="shadow-head-keys">${keys}</div></div>`;
 }
 
 function shadowCloseKey() {
-  return `<button class="key key-small key-ghost" type="button" data-shadow-action="close">close</button>`;
+  return `<button class="key key-small key-ghost" type="button" data-shadow-action="close">Close</button>`;
 }
 
 function shadowSetupMarkup() {
@@ -484,7 +482,7 @@ function shadowSetupMarkup() {
     <div class="shadow-setup">
       <div class="voice-switch" role="radiogroup" aria-label="Shadowing mode">${options}</div>
       <p class="shadow-hint" id="shadow-hint">${escapeHtml(shadowModeConfig(shadowState.mode).hint)}</p>
-      <button class="key key-primary" type="button" data-shadow-action="start" aria-describedby="shadow-hint"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg><span>start with a count-in</span></button>
+      <button class="key key-primary" type="button" data-shadow-action="start" aria-describedby="shadow-hint"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg><span>Start with a count-in</span></button>
     </div>`;
 }
 
@@ -501,7 +499,7 @@ function shadowRunMarkup() {
   const [cue, tone] = cues[phase];
   const counting = phase === "count";
   const live = phase === "overlap" || phase === "echo";
-  const stop = phase === "echo" ? `<button class="key key-small" type="button" data-shadow-action="done">done</button>` : phase === "analyzing" ? "" : `<button class="key key-small key-ghost" type="button" data-shadow-action="cancel">cancel</button>`;
+  const stop = phase === "echo" ? `<button class="key key-small" type="button" data-shadow-action="done">Done</button>` : phase === "analyzing" ? "" : `<button class="key key-small key-ghost" type="button" data-shadow-action="cancel">Cancel</button>`;
   return `${shadowHeadMarkup("")}
     <div class="shadow-run" data-phase="${phase}" data-cue="${tone}">
       <span class="shadow-count" aria-hidden="true">${counting ? shadowState.count : ""}</span>
@@ -514,7 +512,7 @@ function shadowRunMarkup() {
 function shadowErrorMarkup() {
   return `${shadowHeadMarkup(shadowCloseKey())}
     <div class="shadow-error" role="alert"><svg class="icon" aria-hidden="true"><use href="#icon-alert"/></svg><div><p class="shadow-error-title">The take could not be analysed</p><p class="shadow-error-body">${escapeHtml(shadowState.error)}</p></div></div>
-    <div class="shadow-keys"><button class="key key-small" type="button" data-shadow-action="again">try again</button></div>`;
+    <div class="shadow-keys"><button class="key key-small" type="button" data-shadow-action="again">Try again</button></div>`;
 }
 
 function shadowNumber(value, digits = 1) {
@@ -554,13 +552,14 @@ function shadowResultMarkup() {
   const long = shadowLong(result);
   const minWidth = long ? `min-width:${count * SCOPE_MIN_PER_SYLLABLE + SCOPE_GUTTER}px;` : "";
   const height = shadowConfig.staffHeight + shadowConfig.stripHeight;
-  const keys = `<button class="key key-small" type="button" data-shadow-action="again">again</button>${shadowCloseKey()}`;
+  const keys = `<button class="key key-small" type="button" data-shadow-action="again">Again</button>${shadowCloseKey()}`;
   return `${shadowHeadMarkup(keys)}
     <figure class="scope shadow-scope">
       <div class="scope-head">
         <ul class="scope-legend" aria-label="Chart legend">
           <li><span class="swatch swatch-native" aria-hidden="true"></span>example</li>
           <li><span class="swatch swatch-voice" aria-hidden="true"></span>you</li>
+          <li><span class="swatch swatch-pace" aria-hidden="true"></span>your pace, up is longer than the example</li>
         </ul>
       </div>
       <div class="scope-scroll" id="shadow-scroll" data-long="${long}" tabindex="${long ? 0 : -1}">
@@ -602,103 +601,65 @@ function shadowUpdateCount() {
   if (shadowEls.count) shadowEls.count.textContent = String(shadowState.count);
 }
 
-function shadowColumnCenter(spans, xOf, index) {
-  return (xOf(spans[index].start) + xOf(spans[index].end)) / 2;
-}
-
-function shadowBoundaryX(spans, xOf, index) {
-  return xOf((spans[index].end + spans[index + 1].start) / 2);
+function shadowSyllables(result) {
+  const { native_spans: spans, native_points: nativePoints, user_points: userPoints } = result.overlay;
+  const native = nativePoints.map((point) => ({ x: point.t, chao: point.chao }));
+  const voice = userPoints.map((point) => ({ x: point.t, chao: point.chao }));
+  return spans.map((span, index) => {
+    const taken = result.user.syllables[index] || {};
+    const known = shadowState.item?.syllables[index] || {};
+    const example = result.native.syllables[index] || {};
+    const tone = taken.expected_tone ?? known.spoken_tone;
+    const variant = taken.tone_variant ?? known.tone_variant;
+    return {
+      label: example.hanzi || known.hanzi || "",
+      pinyin: example.pinyin || known.pinyin_spoken || "",
+      tone,
+      variant,
+      written: known.lexical_tone,
+      heard: taken.detected_tone,
+      score: taken.score,
+      unsure: Boolean(taken.unsure),
+      status: taken.status || null,
+      target: Array.isArray(taken.target_chao) && taken.target_chao.length ? taken.target_chao : targetCurve(tone, variant, shadowState.item?.syllables[index - 1]?.spoken_tone),
+      native: fieldRuns(native, span),
+      voice: fieldRuns(voice, span),
+    };
+  });
 }
 
 function shadowStaffMarkup(result, width) {
-  const geometry = scopeGeometry(width, shadowConfig.staffHeight);
-  const spans = result.overlay.native_spans;
-  const view = viewAround(spans);
-  const xOf = (norm) => geometry.left + ((norm - view.start) / (view.end - view.start)) * geometry.plotWidth;
-  const height = shadowConfig.staffHeight + shadowConfig.stripHeight;
-  const statusOf = (index) => result.user.syllables[index]?.status || "close";
-  const parts = [`<defs><clipPath id="shadow-clip"><rect x="${geometry.left}" y="0" width="${geometry.plotWidth}" height="${height}"/></clipPath></defs>`];
-
-  for (let level = 5; level >= 1; level -= 1) {
-    const y = geometry.y(level).toFixed(1);
-    parts.push(`<line class="staff-line" data-level="${level}" x1="${geometry.left}" y1="${y}" x2="${width - 14}" y2="${y}"/>`);
-    parts.push(
-      geometry.compact
-        ? `<text class="staff-label staff-label-level" x="8" y="${y}" dy="4">${level}</text>`
-        : `<text class="staff-label" x="10" y="${y}" dy="4"><tspan class="staff-label-level">${level}</tspan><tspan dx="6">${CHAO_LEVEL_NAMES[level]}</tspan></text>`,
-    );
-  }
-
-  const dividerBottom = height - 8;
-  parts.push(`<g clip-path="url(#shadow-clip)">`);
-  spans.slice(1).forEach((_, index) => {
-    const x = shadowBoundaryX(spans, xOf, index).toFixed(1);
-    parts.push(`<line class="staff-divider" x1="${x}" y1="${geometry.top - 4}" x2="${x}" y2="${dividerBottom}"/>`);
-  });
-  const native = result.overlay.native_points.map((point) => ({ x: point.t, chao: point.chao }));
-  parts.push(`<path class="native-curve" d="${segmentsToPath(native, xOf, geometry)}"/>`);
-  const model = {
-    syllables: spans.map((span, index) => ({ span, status: statusOf(index) })),
-    voice: result.overlay.user_points.map((point) => ({ x: point.t, chao: point.chao })),
-  };
-  voiceSegments(model).forEach((segment) => {
-    parts.push(`<path class="voice-curve" data-status="${segment.status}" data-order="${segment.order}" pathLength="1" d="${polylinePath(segment.points.map((point) => [xOf(point.x), geometry.y(point.chao)]))}"/>`);
-  });
-  parts.push(`</g>`);
-
-  const nativeSyllables = result.native.syllables;
-  spans.forEach((_, index) => {
-    const center = shadowColumnCenter(spans, xOf, index);
-    if (center < geometry.left || center > width) return;
-    const label = nativeSyllables[index];
-    parts.push(`<text class="staff-syllable-label" x="${center.toFixed(1)}" y="18" text-anchor="middle">${escapeHtml(label?.hanzi || "")}</text>`);
-    parts.push(`<text class="staff-syllable-pinyin" x="${center.toFixed(1)}" y="34" text-anchor="middle">${escapeHtml(label?.pinyin || "")}</text>`);
-  });
-
-  parts.push(shadowStripMarkup(result, geometry, xOf, spans, width));
-  return parts.join("");
+  const syllables = shadowSyllables(result);
+  const layout = fieldsLayout(width, shadowConfig.staffHeight, [syllables.length]);
+  const left = layout.groups[0].left;
+  const fields = syllables.map((syllable, index) => fieldMarkup(syllable, layout.geometry, { x: left + index * layout.field, index })).join("");
+  return `${fields}${fieldsRulerMarkup(layout.ruler, layout.geometry)}${shadowStripMarkup(result, left, layout.field, syllables.length, width)}`;
 }
 
-function shadowStripMarkup(result, geometry, xOf, spans, width) {
-  const top = shadowConfig.staffHeight;
-  const barTop = top + shadowConfig.barTop;
+function shadowStripMarkup(result, left, field, count, width) {
+  const barTop = shadowConfig.staffHeight + shadowConfig.barTop;
   const base = barTop + shadowConfig.barHalf;
-  const ratioY = base + shadowConfig.barHalf + 16;
-  const verdictY = ratioY + 15;
-  const pauseY = verdictY + shadowConfig.laneGap + 14;
-  const parts = [];
-  if (!geometry.compact) {
-    parts.push(`<text class="staff-label" x="10" y="${barTop + 6}">longer</text>`);
-    parts.push(`<text class="staff-label" x="10" y="${base}" dy="4">example pace</text>`);
-    parts.push(`<text class="staff-label" x="10" y="${base + shadowConfig.barHalf}">shorter</text>`);
-    parts.push(`<text class="staff-label" x="10" y="${pauseY + 16}">pauses</text>`);
-  }
-  let lane = 0;
-  let lastCenter = -Infinity;
-  parts.push(`<line class="shadow-baseline" x1="${geometry.left}" y1="${base}" x2="${width - 14}" y2="${base}"/>`);
+  const ratioY = base + shadowConfig.barHalf + 20;
+  const verdictY = ratioY + 17;
+  const pauseY = verdictY + 26;
+  const parts = [`<line class="shadow-baseline" x1="${left}" y1="${base}" x2="${width}" y2="${base}"/>`];
   result.rhythm.syllables.forEach((row) => {
-    if (!spans[row.index]) return;
-    const x0 = xOf(spans[row.index].start);
-    const x1 = xOf(spans[row.index].end);
-    const center = (x0 + x1) / 2;
-    lane = center - lastCenter < shadowConfig.laneMinSpacing ? 1 - lane : 0;
-    lastCenter = center;
-    const laneShift = lane * shadowConfig.laneGap;
-    const barWidth = clamp((x1 - x0) * 0.42, 8, 26);
+    if (row.index >= count) return;
+    const center = left + (row.index + 0.5) * field;
+    const barWidth = clamp(field * 0.5, 16, 72);
     const ratio = clamp(Math.log2(Math.max(row.share_ratio, 0.01)), -Math.log2(shadowConfig.barMaxRatio), Math.log2(shadowConfig.barMaxRatio));
     const delta = (ratio / Math.log2(shadowConfig.barMaxRatio)) * shadowConfig.barHalf;
     const y = delta >= 0 ? base - delta : base;
-    const label = `${shadowNumber(row.share_ratio, 2)}×`;
-    parts.push(`<rect class="shadow-bar" data-verdict="${row.verdict}" x="${(center - barWidth / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${Math.max(2, Math.abs(delta)).toFixed(1)}" rx="2"><title>${escapeHtml(`${row.pinyin}: ${Math.round(row.user_ms)} ms, native ${Math.round(row.native_ms)} ms`)}</title></rect>`);
-    parts.push(`<text class="shadow-ratio" x="${center.toFixed(1)}" y="${ratioY + laneShift}" text-anchor="middle">${label}</text>`);
-    parts.push(`<text class="shadow-verdict" data-verdict="${row.verdict}" x="${center.toFixed(1)}" y="${verdictY + laneShift}" text-anchor="middle">${shadowConfig.verdictLabels[row.verdict] || row.verdict || ""}</text>`);
+    parts.push(`<rect class="shadow-bar" data-verdict="${row.verdict}" x="${(center - barWidth / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${Math.max(3, Math.abs(delta)).toFixed(1)}"><title>${escapeHtml(`${row.pinyin}: ${Math.round(row.user_ms)} ms, native ${Math.round(row.native_ms)} ms`)}</title></rect>`);
+    parts.push(`<text class="shadow-ratio" x="${center.toFixed(1)}" y="${ratioY}" text-anchor="middle">${shadowNumber(row.share_ratio, 2)}×</text>`);
+    parts.push(`<text class="shadow-verdict" data-verdict="${row.verdict}" x="${center.toFixed(1)}" y="${verdictY}" text-anchor="middle">${shadowConfig.verdictLabels[row.verdict] || row.verdict || ""}</text>`);
   });
   result.rhythm.pauses.forEach((pause) => {
-    if (!spans[pause.after_index + 1]) return;
-    const x = shadowBoundaryX(spans, xOf, pause.after_index);
-    parts.push(`<rect class="shadow-pause-mark" data-verdict="${pause.verdict}" x="${(x - 3).toFixed(1)}" y="${pauseY - 8}" width="6" height="6" rx="1"/>`);
-    parts.push(`<text class="shadow-pause" data-verdict="${pause.verdict}" x="${x.toFixed(1)}" y="${pauseY + 8}" text-anchor="middle">${Math.round(pause.user_ms)} ms</text>`);
-    parts.push(`<text class="shadow-pause shadow-pause-native" x="${x.toFixed(1)}" y="${pauseY + 21}" text-anchor="middle">vs ${Math.round(pause.native_ms)}</text>`);
+    if (pause.after_index + 1 >= count) return;
+    const x = left + (pause.after_index + 1) * field;
+    parts.push(`<rect class="shadow-pause-mark" data-verdict="${pause.verdict}" x="${(x - 3).toFixed(1)}" y="${pauseY - 9}" width="6" height="6"/>`);
+    parts.push(`<text class="shadow-pause" data-verdict="${pause.verdict}" x="${x.toFixed(1)}" y="${pauseY + 11}" text-anchor="middle">${Math.round(pause.user_ms)} ms</text>`);
+    parts.push(`<text class="shadow-pause shadow-pause-native" x="${x.toFixed(1)}" y="${pauseY + 26}" text-anchor="middle">vs ${Math.round(pause.native_ms)}</text>`);
   });
   return parts.join("");
 }

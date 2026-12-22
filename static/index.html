@@ -4,38 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#a8141c">
-<meta name="description" content="A local Mandarin tone coach: see your pitch on the five Chao levels, compare it with a spoken example and get one physical correction per syllable.">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="A local Mandarin tone coach: every syllable is a coloured field with the shape to say, your voice is the black line drawn over it, and each one gets a score and one correction.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tone Studio">
 <title>声调 Shēngdiào · Tone Studio</title>
-<link rel="icon" href="/static/icon.svg?v=10" type="image/svg+xml">
-<link rel="icon" href="/static/icon-192.png?v=10" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/static/icon-192.png?v=10">
+<link rel="icon" href="/static/icon.svg?v=11" type="image/svg+xml">
+<link rel="icon" href="/static/icon-192.png?v=11" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/static/icon-192.png?v=11">
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
-<link rel="preload" href="/static/fonts/schibsted-grotesk-latin.woff2?v=10" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/noto-serif-sc-subset.woff2?v=10" as="font" type="font/woff2" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="/static/styles.css?v=10">
-<link rel="stylesheet" href="/static/surfaces.css?v=10">
-<script defer src="/static/modules/sync.js?v=10"></script>
-<script defer src="/static/modules/shell.js?v=10"></script>
-<script defer src="/static/modules/hum.js?v=10"></script>
-<script defer src="/static/modules/blind.js?v=10"></script>
-<script defer src="/static/modules/duels.js?v=10"></script>
-<script defer src="/static/modules/packs.js?v=10"></script>
-<script defer src="/static/modules/insights.js?v=10"></script>
-<script defer src="/static/modules/sprint.js?v=10"></script>
-<script defer src="/static/modules/scenarios.js?v=10"></script>
-<script defer src="/static/modules/progress.js?v=10"></script>
-<script defer src="/static/modules/shadow.js?v=10"></script>
-<script defer src="/static/modules/testset.js?v=10"></script>
-<script defer src="/static/modules/today.js?v=10"></script>
-<script defer src="/static/app.js?v=10"></script>
+<link rel="preload" href="/static/fonts/onest.woff2?v=11" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/noto-sans-sc.woff2?v=11" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/styles.css?v=11">
+<link rel="stylesheet" href="/static/surfaces.css?v=11">
+<script defer src="/static/modules/fields.js?v=11"></script>
+<script defer src="/static/modules/sync.js?v=11"></script>
+<script defer src="/static/modules/shell.js?v=11"></script>
+<script defer src="/static/modules/hum.js?v=11"></script>
+<script defer src="/static/modules/blind.js?v=11"></script>
+<script defer src="/static/modules/duels.js?v=11"></script>
+<script defer src="/static/modules/packs.js?v=11"></script>
+<script defer src="/static/modules/insights.js?v=11"></script>
+<script defer src="/static/modules/sprint.js?v=11"></script>
+<script defer src="/static/modules/scenarios.js?v=11"></script>
+<script defer src="/static/modules/progress.js?v=11"></script>
+<script defer src="/static/modules/shadow.js?v=11"></script>
+<script defer src="/static/modules/testset.js?v=11"></script>
+<script defer src="/static/modules/today.js?v=11"></script>
+<script defer src="/static/app.js?v=11"></script>
 </head>
 <body data-view="today">
 <svg class="icon-sprite" aria-hidden="true" focusable="false">
@@ -74,7 +72,10 @@
     <span id="band-back-label">Today</span>
   </button>
   <a class="brand" href="/" aria-label="Shēngdiào tone studio, today">
-    <span class="cover-seal" lang="zh-Hans" aria-hidden="true">声调</span>
+    <svg class="brand-mark" viewBox="0 0 40 28" aria-hidden="true" focusable="false">
+      <path data-tone="1" d="M0 0h10v28H0z"/><path data-tone="2" d="M10 0h10v28H10z"/><path data-tone="3" d="M20 0h10v28H20z"/><path data-tone="4" d="M30 0h10v28H30z"/>
+      <path class="brand-line" d="M0 6H10M10 18L20 7M20 14L25 22L30 11M30 6L40 23"/>
+    </svg>
     <span class="brand-text" aria-hidden="true">
       <span class="brand-latin">Shēngdiào</span>
       <span class="brand-sub">Tone Studio</span>
@@ -111,51 +112,46 @@
 <main class="leaf" id="main" tabindex="-1">
   <section class="view view-today" id="view-today" data-view-panel="today" aria-labelledby="today-title">
     <h1 class="visually-hidden" id="today-title" tabindex="-1">Today</h1>
-    <div class="today-columns">
-      <div class="today-lead">
-        <section class="entry" id="today-entry" aria-labelledby="today-entry-title" aria-busy="true">
-          <header class="run">
-            <h2 class="run-head" id="today-entry-title">Daily 10</h2>
-            <span class="run-meta"><svg class="icon" aria-hidden="true"><use href="#icon-sprint"/></svg><span id="today-budget"></span></span>
-          </header>
-          <div class="entry-head">
-            <p class="hw" id="today-hanzi" lang="zh-Hans"><span class="skeleton skeleton-han"></span></p>
-            <p class="entry-pron">
-              <span class="entry-pinyin" id="today-pinyin"></span>
-              <span class="entry-numbered" id="today-numbered"></span>
-              <span class="entry-gloss" id="today-gloss"></span>
-            </p>
-          </div>
-          <div class="entry-tones" id="today-tones"></div>
-          <div class="entry-plan" id="today-plan"></div>
-          <button class="key key-primary key-start" id="today-start" type="button">
-            <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
-            <span id="today-start-label">Start practice</span>
-          </button>
-        </section>
-        <div class="strips" id="today-strips"></div>
+    <section class="hero" id="today-entry" aria-labelledby="today-entry-title" aria-busy="true">
+      <div class="hero-fields" id="today-tones" data-count="4"><div class="hero-field" data-tone="1"></div><div class="hero-field" data-tone="2"></div><div class="hero-field" data-tone="3"></div><div class="hero-field" data-tone="4"></div></div>
+      <div class="hero-bar">
+        <div class="hero-text">
+          <h2 class="hero-title" id="today-entry-title">Daily 10</h2>
+          <p class="hero-word">
+            <span id="today-lead"></span>
+            <span class="hero-word-han" id="today-hanzi" lang="zh-Hans"></span>
+            <b id="today-pinyin"></b>
+            <span class="hero-word-numbered" id="today-numbered"></span>
+            <span id="today-gloss"></span>
+          </p>
+          <p class="hero-plan"><span id="today-budget"></span><span class="hero-steps" id="today-plan"></span></p>
+        </div>
+        <button class="say-key" id="today-start" type="button"><span id="today-start-label">Start practice</span></button>
+      </div>
+    </section>
+    <div class="page">
+      <div class="strips" id="today-strips"></div>
+      <div class="today-columns">
         <section class="last-take" id="today-take" aria-labelledby="today-take-title">
           <h2 class="run-head" id="today-take-title">Last take</h2>
         </section>
-      </div>
-      <div class="today-rest">
         <section class="tone-index" aria-labelledby="tone-index-title">
           <h2 class="run-head" id="tone-index-title">Browse by first tone</h2>
           <nav class="thumb-index" id="today-thumbs" aria-label="Tone pairs by first tone"></nav>
         </section>
-        <section class="roster" aria-labelledby="today-roster-title">
-          <header class="run">
-            <h2 class="run-head" id="today-roster-title">Pairs, weakest first</h2>
-            <span class="run-meta" id="today-roster-count"></span>
-          </header>
-          <div class="roster-grid" id="today-roster"></div>
-        </section>
       </div>
+      <section class="roster" aria-labelledby="today-roster-title">
+        <header class="run">
+          <h2 class="run-head" id="today-roster-title">Pairs, weakest first</h2>
+          <span class="run-meta" id="today-roster-count"></span>
+        </header>
+        <div class="roster-grid" id="today-roster"></div>
+      </section>
+      <section class="toc-section" aria-labelledby="today-toc-title">
+        <h2 class="run-head" id="today-toc-title">Everything else</h2>
+        <ul class="toc" id="today-toc"></ul>
+      </section>
     </div>
-    <section class="toc-section" aria-labelledby="today-toc-title">
-      <h2 class="run-head" id="today-toc-title">Index</h2>
-      <ul class="toc" id="today-toc"></ul>
-    </section>
   </section>
 
   <section class="view view-practice stage" id="stage" data-view-panel="practice" aria-labelledby="word-hanzi" tabindex="-1" data-mode="normal" hidden>
@@ -176,141 +172,143 @@
 
       <section class="talk-stage" id="talk-stage" aria-label="Conversation" hidden></section>
 
-      <article class="word-plate" id="word-plate" aria-busy="true">
-        <div class="word-head">
-          <h1 class="word-hanzi" id="word-hanzi" lang="zh-Hans"><span class="skeleton skeleton-han"></span></h1>
-          <div class="word-nav">
-            <button class="key key-icon" id="item-prev" type="button" aria-label="Previous drill" aria-keyshortcuts="ArrowLeft">
-              <svg class="icon" aria-hidden="true"><use href="#icon-prev"/></svg>
-            </button>
-            <span class="word-position" id="word-position" aria-live="polite"></span>
-            <button class="key key-icon" id="item-next" type="button" aria-label="Next drill" aria-keyshortcuts="ArrowRight">
-              <svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="word-pinyin" id="word-pinyin"><span class="skeleton skeleton-line"></span></div>
-        <div class="word-variants" id="word-variants" hidden></div>
-        <div class="word-meta">
-          <p class="word-gloss" id="word-gloss"></p>
-          <p class="word-tip" id="word-tip"></p>
-          <ul class="word-notes" id="word-notes"></ul>
-        </div>
-        <div class="word-modes">
-          <button class="key key-small key-ear" id="blind-start" type="button" aria-keyshortcuts="B">
-            <svg class="icon" aria-hidden="true"><use href="#icon-ear"/></svg>
-            <span>listen first</span>
-          </button>
-          <button class="key key-small key-shadow" id="shadow-open" type="button" hidden>
-            <svg class="icon" aria-hidden="true"><use href="#icon-shadow"/></svg>
-            <span>shadow</span>
-          </button>
-        </div>
-        <div class="blind-panel" id="blind-panel" hidden></div>
-      </article>
+      <section class="shadow-stage" id="shadow-stage" aria-label="Shadowing" hidden></section>
+
+      <section class="blind-panel" id="blind-panel" aria-label="Listen first" hidden></section>
 
       <figure class="scope" id="scope">
-        <div class="scope-head">
-          <ul class="scope-legend" aria-label="Chart legend">
-            <li><span class="swatch swatch-corridor" aria-hidden="true"></span>target</li>
-            <li class="legend-native" id="legend-native"><span class="swatch swatch-native" aria-hidden="true"></span>example</li>
-            <li><span class="swatch swatch-voice" aria-hidden="true"></span>you</li>
-          </ul>
-          <label class="switch">
-            <input type="checkbox" id="toggle-native" role="switch" checked>
-            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-            <span class="switch-label">example curve</span>
-          </label>
-        </div>
         <div class="scope-scroll" id="scope-scroll">
           <div class="scope-plot" id="scope-plot">
             <svg class="staff" id="staff" role="img" aria-labelledby="scope-caption"></svg>
             <canvas class="live-canvas" id="live-canvas" aria-hidden="true"></canvas>
-            <p class="scope-message" id="scope-message"></p>
           </div>
         </div>
-        <p id="example-note" class="example-note" hidden>Uncertain parts of the example curve are hidden. Follow the shaded targets.</p>
-        <figcaption class="visually-hidden" id="scope-caption">Pitch contour on the five Chao levels.</figcaption>
+        <p class="scope-message" id="scope-message"></p>
+        <figcaption class="visually-hidden" id="scope-caption">Target shapes on the five pitch levels.</figcaption>
       </figure>
-    </div>
 
-    <div class="practice-side">
-      <section class="shadow-stage" id="shadow-stage" aria-label="Shadowing" hidden></section>
-
-      <section class="verdict" id="verdict" aria-labelledby="verdict-heading">
-        <h2 class="visually-hidden" id="verdict-heading">Result</h2>
-        <div class="verdict-empty" id="verdict-empty">
-          <p class="verdict-empty-title">Follow the grey band with your voice.</p>
-          <p class="verdict-empty-body">Listen to the example, then record yourself. You’ll see your pitch, a score for each syllable and one tip for your next take.</p>
+      <article class="word-plate" id="word-plate" aria-busy="true">
+        <div class="word-head">
+          <h1 class="word-hanzi" id="word-hanzi" lang="zh-Hans"><span class="skeleton skeleton-han"></span></h1>
+          <p class="word-pinyin" id="word-pinyin"><span class="skeleton skeleton-line"></span></p>
+          <p class="word-gloss" id="word-gloss"></p>
         </div>
-        <div class="verdict-body" id="verdict-body" hidden></div>
-      </section>
-
-      <div class="practice-tools" aria-label="Example voice settings" role="group">
-        <div class="practice-setting">
-          <span id="example-speaker">Example voice</span>
-          <div class="voice-switch" role="radiogroup" aria-label="Example voice">
-            <label class="voice-option">
-              <input type="radio" name="voice" value="female" checked>
-              <span><span lang="zh-Hans" class="voice-han">女</span> Female</span>
-            </label>
-            <label class="voice-option">
-              <input type="radio" name="voice" value="male">
-              <span><span lang="zh-Hans" class="voice-han">男</span> Male</span>
-            </label>
+        <div class="word-variants" id="word-variants" hidden></div>
+        <div class="word-modes">
+          <div class="word-nav">
+            <button class="key key-icon key-ghost" id="item-prev" type="button" aria-label="Previous drill" aria-keyshortcuts="ArrowLeft">
+              <svg class="icon" aria-hidden="true"><use href="#icon-prev"/></svg>
+            </button>
+            <span class="word-position" id="word-position" aria-live="polite"></span>
           </div>
+          <button class="key key-small key-ear" id="blind-start" type="button" aria-keyshortcuts="B">
+            <svg class="icon" aria-hidden="true"><use href="#icon-ear"/></svg>
+            <span>Listen first</span>
+          </button>
+          <button class="key key-small key-shadow" id="shadow-open" type="button" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#icon-shadow"/></svg>
+            <span>Shadow</span>
+          </button>
         </div>
-        <div class="practice-setting">
-          <span>Speed</span>
-          <div class="voice-switch speed-switch" role="radiogroup" aria-label="Example playback speed">
-            <label class="voice-option">
-              <input type="radio" name="speed" value="0.75">
-              <span>0.75×</span>
-            </label>
-            <label class="voice-option">
-              <input type="radio" name="speed" value="1" checked>
-              <span>1×</span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <p class="key-legend" aria-hidden="true">
-      <span><kbd>space</kbd> record</span>
-      <span><kbd>n</kbd> example</span>
-      <span><kbd>h</kbd> hum</span>
-      <span><kbd>y</kbd> your take</span>
-      <span><kbd>b</kbd> listen first</span>
-      <span><kbd><svg class="icon" aria-hidden="true"><use href="#icon-prev"/></svg></kbd><kbd><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></kbd> drill</span>
-      </p>
+      </article>
     </div>
 
     <div class="transport" id="transport">
-      <div class="record-readout">
-        <span class="record-status" id="record-status" aria-live="polite">hold space or tap to record</span>
-        <span class="record-timer" id="record-timer" aria-hidden="true">0.0 s</span>
+      <div class="say">
+        <output class="say-score" id="say-score" aria-label="Overall score of 100" hidden></output>
+        <div class="say-text">
+          <p class="say-tip" id="say-tip" role="status"></p>
+          <p class="record-readout">
+            <span class="record-status" id="record-status" aria-live="polite">hold space or tap to record</span>
+            <span class="record-timer" id="record-timer" aria-hidden="true">0.0 s</span>
+          </p>
+        </div>
       </div>
       <div class="transport-keys">
         <button class="key key-wide key-native" id="play-native" type="button" aria-keyshortcuts="N" disabled>
           <svg class="icon" aria-hidden="true"><use href="#icon-speaker"/></svg>
-          <span>example</span>
+          <span>Example</span>
         </button>
         <button class="key key-hum" id="play-hum" type="button" aria-keyshortcuts="H" aria-label="Hum the pure target pitch" disabled>
           <svg class="icon" aria-hidden="true"><use href="#icon-hum"/></svg>
-          <span class="key-hum-label">hum</span>
-        </button>
-        <button class="record-key" id="record" type="button" aria-keyshortcuts="Space" aria-pressed="false" aria-describedby="record-status">
-          <span class="record-ring" aria-hidden="true"></span>
-          <span class="record-face" aria-hidden="true">
-            <svg class="icon icon-mic"><use href="#icon-mic"/></svg>
-            <svg class="icon icon-stop"><use href="#icon-stop"/></svg>
-          </span>
-          <span class="record-label" id="record-label">Record</span>
+          <span class="key-hum-label">Hum</span>
         </button>
         <button class="key key-wide key-yours" id="play-yours" type="button" aria-keyshortcuts="Y" disabled>
           <svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg>
-          <span>your take</span>
+          <span>Your take</span>
         </button>
+        <button class="key key-next" id="item-next" type="button" aria-label="Next drill" aria-keyshortcuts="ArrowRight">
+          <span id="item-next-label">Next</span>
+        </button>
+        <button class="say-key record-key" id="record" type="button" aria-keyshortcuts="Space" aria-pressed="false" aria-describedby="record-status">
+          <span class="record-level" aria-hidden="true"></span>
+          <span class="record-label" id="record-label">Say it</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="practice-side">
+      <section class="verdict" id="verdict" aria-labelledby="verdict-heading">
+        <h2 class="run-head" id="verdict-heading">Syllable by syllable</h2>
+        <div class="verdict-empty" id="verdict-empty">
+          <p class="verdict-empty-title">Follow the light shape with your voice.</p>
+          <p class="verdict-empty-body">Your voice is the black line. After each take you get a score for every syllable, the tone that was heard, and one thing to change.</p>
+        </div>
+        <div class="verdict-body" id="verdict-body" hidden></div>
+      </section>
+
+      <div class="practice-notes">
+        <h2 class="run-head">About this word</h2>
+        <p class="word-tip" id="word-tip"></p>
+        <ul class="word-notes" id="word-notes"></ul>
+        <ul class="scope-legend" aria-label="Chart legend">
+          <li><span class="swatch swatch-corridor" aria-hidden="true"></span>the shape to say</li>
+          <li><span class="swatch swatch-voice" aria-hidden="true"></span>you</li>
+          <li class="legend-native" id="legend-native"><span class="swatch swatch-native" aria-hidden="true"></span>example</li>
+          <li><span class="swatch swatch-ruler" aria-hidden="true">5</span>pitch, 1 low to 5 high</li>
+        </ul>
+        <label class="switch">
+          <input type="checkbox" id="toggle-native" role="switch" checked>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          <span class="switch-label">Show the example’s curve</span>
+        </label>
+        <p id="example-note" class="example-note" hidden>Uncertain parts of the example curve are hidden. Follow the light shapes.</p>
+        <div class="practice-tools" aria-label="Example voice settings" role="group">
+          <div class="practice-setting">
+            <span id="example-speaker">Example voice</span>
+            <div class="voice-switch" role="radiogroup" aria-label="Example voice">
+              <label class="voice-option">
+                <input type="radio" name="voice" value="female" checked>
+                <span><span lang="zh-Hans" class="voice-han">女</span> Female</span>
+              </label>
+              <label class="voice-option">
+                <input type="radio" name="voice" value="male">
+                <span><span lang="zh-Hans" class="voice-han">男</span> Male</span>
+              </label>
+            </div>
+          </div>
+          <div class="practice-setting">
+            <span>Speed</span>
+            <div class="voice-switch speed-switch" role="radiogroup" aria-label="Example playback speed">
+              <label class="voice-option">
+                <input type="radio" name="speed" value="0.75">
+                <span>0.75×</span>
+              </label>
+              <label class="voice-option">
+                <input type="radio" name="speed" value="1" checked>
+                <span>1×</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <p class="key-legend" aria-hidden="true">
+      <span><kbd>space</kbd> say it</span>
+      <span><kbd>n</kbd> example</span>
+      <span><kbd>h</kbd> hum</span>
+      <span><kbd>y</kbd> your take</span>
+      <span><kbd>b</kbd> listen first</span>
+      <span><kbd><svg class="icon" aria-hidden="true"><use href="#icon-prev"/></svg></kbd><kbd><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></kbd> word</span>
+        </p>
       </div>
     </div>
   </section>
@@ -318,12 +316,12 @@
   <section class="view view-drills rail" id="view-drills" data-view-panel="drills" aria-labelledby="drills-title" hidden>
     <h1 class="view-title" id="drills-title" tabindex="-1">Drills</h1>
     <div class="tabs" role="tablist" aria-label="Drill sets">
-      <button class="tab" role="tab" type="button" id="tab-pairs" aria-controls="panel-pairs" aria-selected="true" data-tab="pairs">tone pairs</button>
-      <button class="tab" role="tab" type="button" id="tab-single" aria-controls="panel-single" aria-selected="false" tabindex="-1" data-tab="single">single</button>
-      <button class="tab" role="tab" type="button" id="tab-sandhi" aria-controls="panel-sandhi" aria-selected="false" tabindex="-1" data-tab="sandhi">sandhi &amp; traps</button>
-      <button class="tab" role="tab" type="button" id="tab-duels" aria-controls="panel-duels" aria-selected="false" tabindex="-1" data-tab="duels">duels</button>
-      <button class="tab" role="tab" type="button" id="tab-packs" aria-controls="panel-packs" aria-selected="false" tabindex="-1" data-tab="packs">packs</button>
-      <button class="tab" role="tab" type="button" id="tab-custom" aria-controls="panel-custom" aria-selected="false" tabindex="-1" data-tab="custom">sandbox</button>
+      <button class="tab" role="tab" type="button" id="tab-pairs" aria-controls="panel-pairs" aria-selected="true" data-tab="pairs">Tone pairs</button>
+      <button class="tab" role="tab" type="button" id="tab-single" aria-controls="panel-single" aria-selected="false" tabindex="-1" data-tab="single">Single</button>
+      <button class="tab" role="tab" type="button" id="tab-sandhi" aria-controls="panel-sandhi" aria-selected="false" tabindex="-1" data-tab="sandhi">Sandhi &amp; traps</button>
+      <button class="tab" role="tab" type="button" id="tab-duels" aria-controls="panel-duels" aria-selected="false" tabindex="-1" data-tab="duels">Duels</button>
+      <button class="tab" role="tab" type="button" id="tab-packs" aria-controls="panel-packs" aria-selected="false" tabindex="-1" data-tab="packs">Packs</button>
+      <button class="tab" role="tab" type="button" id="tab-custom" aria-controls="panel-custom" aria-selected="false" tabindex="-1" data-tab="custom">Sandbox</button>
     </div>
 
     <div class="panel panel-pairs" role="tabpanel" id="panel-pairs" aria-labelledby="tab-pairs" tabindex="0">
@@ -348,40 +346,40 @@
     </div>
 
     <div class="panel" role="tabpanel" id="panel-single" aria-labelledby="tab-single" tabindex="0" hidden>
-      <div class="panel-head"><h2 class="panel-title">single tones</h2></div>
+      <div class="panel-head"><h2 class="panel-title">Single tones</h2></div>
       <p class="panel-hint">One syllable at a time. Get the four shapes right in isolation.</p>
       <ul class="drill-list" id="list-single"></ul>
     </div>
 
     <div class="panel" role="tabpanel" id="panel-sandhi" aria-labelledby="tab-sandhi" tabindex="0" hidden>
-      <div class="panel-head"><h2 class="panel-title">sandhi &amp; traps</h2></div>
+      <div class="panel-head"><h2 class="panel-title">Sandhi &amp; traps</h2></div>
       <p class="panel-hint">Words whose spoken tones differ from the dictionary, and pairs that only differ by tone.</p>
       <ul class="drill-list" id="list-sandhi"></ul>
     </div>
 
     <div class="panel" role="tabpanel" id="panel-duels" aria-labelledby="tab-duels" tabindex="0" hidden>
-      <div class="panel-head"><h2 class="panel-title">contrast duels</h2></div>
+      <div class="panel-head"><h2 class="panel-title">Contrast duels</h2></div>
       <p class="panel-hint">Two words that differ only by tone. Say one, then the other, and keep the shapes apart.</p>
       <ul class="drill-list duel-list" id="list-duels"></ul>
     </div>
 
     <div class="panel" role="tabpanel" id="panel-packs" aria-labelledby="tab-packs" tabindex="0" hidden>
-      <div class="panel-head"><h2 class="panel-title">survival packs</h2></div>
+      <div class="panel-head"><h2 class="panel-title">Survival packs</h2></div>
       <div class="pack-chips" id="pack-chips" role="radiogroup" aria-label="Phrase pack"></div>
       <p class="panel-hint" id="pack-description"></p>
       <ul class="drill-list" id="list-packs"></ul>
     </div>
 
     <div class="panel" role="tabpanel" id="panel-custom" aria-labelledby="tab-custom" tabindex="0" hidden>
-      <div class="panel-head"><h2 class="panel-title">sandbox</h2></div>
+      <div class="panel-head"><h2 class="panel-title">Sandbox</h2></div>
       <form class="sandbox" id="sandbox-form" novalidate>
         <label class="field">
-          <span class="field-label">numbered pinyin</span>
+          <span class="field-label">Numbered pinyin</span>
           <input class="field-input" id="sandbox-pinyin" name="pinyin" type="text" inputmode="latin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ni3 hao3" aria-describedby="sandbox-pinyin-help">
           <span class="field-help" id="sandbox-pinyin-help">Tones 1–4, 5 for neutral, up to 12 syllables. Or leave it empty and type hanzi.</span>
         </label>
         <label class="field">
-          <span class="field-label">hanzi <span class="field-optional">fills the pinyin for you, enables example audio</span></span>
+          <span class="field-label">Hanzi <span class="field-optional">fills the pinyin for you, enables example audio</span></span>
           <input class="field-input field-input-han" id="sandbox-hanzi" name="hanzi" type="text" autocomplete="off" lang="zh-Hans" maxlength="24" placeholder="你好">
         </label>
         <div class="sandbox-examples" aria-label="Examples">
@@ -393,15 +391,15 @@
         </div>
         <div class="sandbox-preview" id="sandbox-preview" aria-live="polite"></div>
         <div class="sandbox-actions">
-          <button class="key key-primary" id="sandbox-load" type="submit">Load into studio</button>
+          <button class="key key-primary" id="sandbox-load" type="submit">Say this phrase</button>
           <button class="key key-small" id="sandbox-pin" type="button">
             <svg class="icon" aria-hidden="true"><use href="#icon-pin"/></svg>
-            <span>pin phrase</span>
+            <span>Pin phrase</span>
           </button>
         </div>
       </form>
       <section class="saved-custom" aria-labelledby="saved-custom-title">
-        <h3 class="saved-custom-title" id="saved-custom-title">pinned phrases</h3>
+        <h3 class="saved-custom-title" id="saved-custom-title">Pinned phrases</h3>
         <ul class="drill-list saved-custom-list" id="saved-custom-list"></ul>
       </section>
     </div>
@@ -414,7 +412,7 @@
       <label class="talk-switch" id="talk-free" hidden>
         <input type="checkbox" id="talk-free-input" role="switch">
         <span class="talk-switch-track" aria-hidden="true"><span class="talk-switch-thumb"></span></span>
-        <span class="talk-switch-text"><span class="talk-switch-label">free talk</span><span class="talk-switch-note">say anything; the tutor answers and corrects one tone</span></span>
+        <span class="talk-switch-text"><span class="talk-switch-label">Free talk</span><span class="talk-switch-note">say anything; the tutor answers and corrects one tone</span></span>
       </label>
       <ul class="drill-list talk-list" id="list-talk"></ul>
     </div>
@@ -428,15 +426,15 @@
       <p class="voice-range-note">Scores map the five Chao levels onto your own range. A 3-second sweep sets it.</p>
       <button class="calibration-chip" id="calibration-open" type="button" aria-haspopup="dialog">
         <span class="calibration-dot" aria-hidden="true"></span>
-        <span class="calibration-chip-label" id="calibration-chip-label">calibrate voice</span>
+        <span class="calibration-chip-label" id="calibration-chip-label">Calibrate voice</span>
       </button>
     </section>
     <section class="testset-entry" aria-labelledby="testset-entry-title">
-      <h3 class="saved-custom-title" id="testset-entry-title">learner test set</h3>
+      <h3 class="saved-custom-title" id="testset-entry-title">Learner test set</h3>
       <p class="testset-entry-note" id="testset-entry-note">Imitate 50 spoken prompts to measure how the app judges your voice.</p>
       <button class="key key-small" id="testset-open" type="button" aria-haspopup="dialog">
         <svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg>
-        <span>open test set</span>
+        <span>Open test set</span>
       </button>
     </section>
   </section>
@@ -489,10 +487,10 @@
     </div>
 
     <footer class="calibration-actions">
-      <button class="key key-ghost" type="button" id="calibration-reset" hidden>reset to default</button>
+      <button class="key key-ghost" type="button" id="calibration-reset" hidden>Reset to default</button>
       <button class="key key-primary" type="button" id="calibration-start">
         <svg class="icon" aria-hidden="true"><use href="#icon-sweep"/></svg>
-        <span id="calibration-start-label">start 3-second sweep</span>
+        <span id="calibration-start-label">Start 3-second sweep</span>
       </button>
     </footer>
   </div>

@@ -4,7 +4,7 @@ const talkConfig = {
   storeKey: "tonestudio.scenarios",
   tutorRefreshMs: 60000,
   maxHint: 3,
-  hintKeys: ["hint · meaning", "hint · pinyin", "hint · hanzi", "all shown"],
+  hintKeys: ["Hint: meaning", "Hint: pinyin", "Hint: hanzi", "All shown"],
   hintAria: ["Show the meaning of the accepted replies", "Show the pinyin of the accepted replies", "Show the hanzi of the accepted replies", "All hints are shown"],
   retryAudio: "That audio could not be played. The voice file may still be generating, so try again in a moment.",
 };
@@ -68,7 +68,9 @@ function talkRecordRun(scenarioId, average) {
 }
 
 function talkSetFlag(value) {
+  const changed = Boolean(els.stage) && els.stage.dataset.talk !== value;
   if (els.stage) els.stage.dataset.talk = value;
+  if (changed) renderScope();
   if (!els.staff) return;
   if (value === "hide") {
     els.staff.removeAttribute("aria-labelledby");
@@ -103,20 +105,38 @@ function talkRestoreItem() {
   return state.byId.get(DEFAULT_ITEM_ID) || state.items[0] || null;
 }
 
-function talkSay(item) {
-  return item.syllables
-    .map((syllable) => `<span class="talk-syl">${toneLetterSvg(syllable.spoken_tone, syllable.tone_variant, "tone-letter talk-letter")}<span>${escapeHtml(syllable.pinyin_spoken)}</span></span>`)
-    .join("");
+function talkSay(item, hanzi) {
+  return toneBlocks(item.syllables, { hanzi, pinyin: true, className: "talk-blocks" });
 }
 
-function talkLineSay(line) {
-  if (line.item && Array.isArray(line.item.syllables) && line.item.syllables.length) return talkSay(line.item);
-  return `<span class="talk-syl"><span>${escapeHtml(line.pinyin || "")}</span></span>`;
+function talkLineSay(line, hanzi) {
+  if (line.item && Array.isArray(line.item.syllables) && line.item.syllables.length) return talkSay(line.item, hanzi);
+  return `<span class="talk-syl">${escapeHtml(line.pinyin || "")}</span>`;
+}
+
+function talkSayTip() {
+  if (!talkActive()) return null;
+  if (talkRuntime.mode === "free") return talkRuntime.last ? "Your turn again. Say anything." : "Say anything in reply.";
+  if (talkRuntime.phase === "done") return "The scene is over. Play it again or pick another.";
+  if (talkRuntime.phase === "matched") return null;
+  return "Answer out loud in Mandarin.";
+}
+
+function talkOver() {
+  return talkRuntime.mode === "scenario" && talkRuntime.phase === "done";
+}
+
+function talkRevealLine() {
+  const plate = talkEls.stage.querySelector(".talk-turn > .talk-plate");
+  if (!plate) return;
+  const beside = els.scopePlot.getBoundingClientRect().left >= plate.getBoundingClientRect().right;
+  if (beside) talkEls.stage.scrollIntoView({ block: "start" });
+  (beside ? talkEls.stage.lastElementChild : plate).scrollIntoView({ block: "nearest" });
 }
 
 function talkPlayKey(url, label, extra = "") {
   if (!url) return "";
-  return `<button class="key key-small talk-play" type="button" data-talk-play="${escapeHtml(url)}" ${extra} aria-label="${escapeHtml(label)}"><svg class="icon" aria-hidden="true"><use href="#icon-speaker"/></svg><span>hear it</span></button>`;
+  return `<button class="key key-small talk-play" type="button" data-talk-play="${escapeHtml(url)}" ${extra} aria-label="${escapeHtml(label)}"><svg class="icon" aria-hidden="true"><use href="#icon-speaker"/></svg><span>Hear it</span></button>`;
 }
 
 function talkStopAudio() {
@@ -168,8 +188,10 @@ function talkRowMarkup(scenario) {
   const best = record && Number.isFinite(record.best) ? Math.round(record.best) : null;
   const current = talkActive() && talkRuntime.scenario && talkRuntime.scenario.id === scenario.id;
   const turns = scenario.turns.length;
+  const opening = (scenario.turns[0]?.npc?.item?.syllables || []).map((syllable) => `<i data-tone="${fieldTone(syllable.spoken_tone, syllable.tone_variant)}"></i>`).join("");
   const label = `${scenario.title}, ${scenario.setting}. ${turns} turns. ${best === null ? "not played yet" : `best average ${best}`}`;
   return `<li><button class="drill-row talk-row" type="button" data-scenario-id="${escapeHtml(scenario.id)}" data-current="${Boolean(current)}" aria-label="${escapeHtml(label)}">
+    <span class="talk-row-opening" aria-hidden="true">${opening}</span>
     <span class="talk-row-han" lang="zh-Hans">${escapeHtml(scenario.title_hanzi)}</span>
     <span class="drill-row-text"><span class="talk-row-title">${escapeHtml(scenario.title)}</span><span class="drill-row-gloss">${escapeHtml(scenario.setting)}</span></span>
     <span class="talk-row-meta"><span class="mastery-pill" data-mastery="${best === null ? "untried" : statusForScore(best)}">${best === null ? "—" : best}</span><span class="talk-row-turns">${turns} turns</span></span>
@@ -181,7 +203,7 @@ function talkRenderList() {
   if (talkData.status === "loading" || talkData.status === "idle") {
     talkEls.list.innerHTML = `<li><p class="panel-hint">Loading scenes…</p></li>`;
   } else if (talkData.status === "error" || !talkData.scenarios.length) {
-    talkEls.list.innerHTML = `<li class="talk-empty"><p class="panel-hint">${escapeHtml(talkData.error || "Conversations are not available on this server yet.")}</p><button class="key key-small" type="button" data-talk-retry>try again</button></li>`;
+    talkEls.list.innerHTML = `<li class="talk-empty"><p class="panel-hint">${escapeHtml(talkData.error || "Conversations are not available on this server yet.")}</p><button class="key key-small" type="button" data-talk-retry>Try again</button></li>`;
   } else {
     talkEls.list.innerHTML = talkData.scenarios.map(talkRowMarkup).join("");
   }
@@ -419,7 +441,7 @@ function talkCounts(analysis) {
 async function scenariosHandleTake(blob) {
   if (!talkActive()) return false;
   talkStopAudio();
-  if (talkRuntime.mode === "scenario" && talkRuntime.phase === "done") {
+  if (talkOver()) {
     setScopeMode("preview");
     setRecordUi("idle");
     showToast("This scene is finished. Restart it or pick another.");
@@ -567,7 +589,9 @@ function talkNext() {
     const summary = talkSummary();
     talkRecordRun(talkRuntime.scenario.id, summary.average);
     talkRenderList();
+    setRecordUi("idle");
     talkRender({ focus: "[data-talk-action=restart]" });
+    talkRevealLine();
     talkAutoplay();
     return;
   }
@@ -582,6 +606,7 @@ function talkNext() {
   talkResetInk();
   talkSyncTransport();
   talkRender({ focus: "[data-talk-hint]" });
+  talkRevealLine();
   talkAutoplay();
 }
 
@@ -611,12 +636,12 @@ function talkLogMarkup() {
 function talkNpcMarkup(line) {
   const scenario = talkRuntime.scenario;
   if (!line) return "";
-  const done = talkRuntime.mode === "scenario" && talkRuntime.phase === "done";
+  const done = talkOver();
   const legend = done ? `${scenario.npc_role} · closing` : scenario.npc_role;
   return `<article class="talk-plate" data-role="npc" aria-label="${escapeHtml(`${scenario.npc_role} says`)}">
     <header class="talk-plate-head"><span class="talk-legend">${escapeHtml(legend)}</span>${talkPlayKey(line.audio_url, `Hear ${scenario.npc_role} say it`, "data-talk-npc-play")}</header>
     <p class="talk-han" lang="zh-Hans">${escapeHtml(line.hanzi)}</p>
-    <p class="talk-pinyin" lang="zh-Hans">${talkLineSay(line)}</p>
+    <p class="talk-pinyin">${talkLineSay(line, false)}</p>
     <p class="talk-gloss">${escapeHtml(line.gloss || "")}</p>
   </article>`;
 }
@@ -635,7 +660,7 @@ function talkNoticeMarkup() {
 
 function talkOptionMarkup(reply, index, level) {
   const gloss = level >= 1 ? `<span class="talk-option-gloss">${escapeHtml(reply.gloss || "")}</span>` : "";
-  const pinyin = level >= 2 ? `<span class="talk-option-pinyin" lang="zh-Hans">${talkLineSay(reply)}</span>` : "";
+  const pinyin = level >= 2 ? `<span class="talk-option-pinyin">${talkLineSay(reply, false)}</span>` : "";
   const hanzi = level >= 3 ? `<span class="talk-option-han" lang="zh-Hans">${escapeHtml(reply.hanzi)}</span>` : "";
   const play = level >= 3 ? talkPlayKey(reply.audio_url, `Hear reply ${index + 1}`) : "";
   return `<li class="talk-option" data-level="${level}"><span class="talk-option-index">${index + 1}</span><span class="talk-option-body">${hanzi}${pinyin}${gloss}</span>${play}</li>`;
@@ -669,12 +694,13 @@ function talkChipsMarkup(analysis) {
   const syllables = Array.isArray(analysis.syllables) ? analysis.syllables : [];
   return syllables.map((syllable) => {
     const status = syllable.status || statusForScore(syllable.score ?? 0);
-    const heard = syllable.detected_tone ? toneLetterSvg(syllable.detected_tone, "canonical", "tone-letter talk-letter") : `<span class="talk-chip-none">–</span>`;
+    const missed = !syllable.unsure && syllable.detected_tone && syllable.detected_tone !== syllable.expected_tone;
+    const heard = syllable.unsure ? "unclear" : missed ? `heard ${fieldName(syllable.detected_tone)}` : fieldWord(status, false);
     const scoreText = syllable.unsure ? "?" : String(Math.round(syllable.score ?? 0));
     const label = syllable.unsure
       ? `${syllable.pinyin_spoken}: aimed for ${toneLabel(syllable.expected_tone, syllable.tone_variant)}, tone unclear, not scored`
       : `${syllable.pinyin_spoken}: aimed for ${toneLabel(syllable.expected_tone, syllable.tone_variant)}, heard ${toneLabel(syllable.detected_tone, "canonical")}, ${status}, ${Math.round(syllable.score ?? 0)} of 100`;
-    return `<li class="talk-chip" data-status="${status}" role="img" aria-label="${escapeHtml(label)}"><span class="talk-chip-han" lang="zh-Hans">${escapeHtml(syllable.hanzi || "")}</span><span class="talk-chip-pinyin" lang="zh-Hans">${escapeHtml(syllable.pinyin_spoken || "")}</span><span class="talk-chip-tones" aria-hidden="true">${toneLetterSvg(syllable.expected_tone, syllable.tone_variant, "tone-letter talk-letter")}<i>›</i>${heard}</span><span class="talk-chip-score" aria-hidden="true">${scoreText}</span></li>`;
+    return `<li class="talk-chip" data-status="${status}" data-tone="${fieldTone(syllable.expected_tone, syllable.tone_variant)}" role="img" aria-label="${escapeHtml(label)}">${toneShape(syllable.expected_tone, syllable.tone_variant)}<span class="talk-chip-pinyin">${escapeHtml(syllable.pinyin_spoken || "")}</span><span class="talk-chip-han" lang="zh-Hans">${escapeHtml(syllable.hanzi || "")}</span><span class="talk-chip-score" aria-hidden="true">${scoreText}</span><span class="talk-chip-heard" aria-hidden="true">${escapeHtml(heard)}</span></li>`;
   }).join("");
 }
 
@@ -696,16 +722,15 @@ function talkYouMatchedMarkup() {
   const heard = matched.transcript && !matched.forced
     ? `<p class="talk-heard-line">heard <span lang="zh-Hans">${escapeHtml(matched.transcript)}</span></p>`
     : "";
-  const last = matched.done ? "finish" : "next";
+  const last = matched.done ? "Finish" : "Next line";
   return `<article class="talk-plate" data-role="you" data-state="matched" aria-label="Your reply">
     <header class="talk-plate-head"><span class="talk-legend">you · ${escapeHtml(scenario.learner_role)}${matched.forced ? " · picked" : ""}</span></header>
     <p class="talk-han" lang="zh-Hans">${escapeHtml(matched.item.hanzi || "")}</p>
-    <p class="talk-pinyin" lang="zh-Hans">${talkSay(matched.item)}</p>
     <p class="talk-gloss">${escapeHtml(gloss)}</p>
     ${heard}
     ${talkReadoutMarkup(matched.analysis)}
     <ul class="talk-chips" aria-label="Per syllable result">${talkChipsMarkup(matched.analysis)}</ul>
-    <div class="talk-actions"><button class="key key-primary" type="button" data-talk-action="next"><span>${last}</span><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button></div>
+    <div class="talk-actions"><button class="key key-primary" type="button" data-talk-action="next"><span>${last}</span></button></div>
   </article>`;
 }
 
@@ -714,10 +739,10 @@ function talkCorrectionMarkup(last) {
   if (!correction) return `<p class="talk-correction" data-kind="clean">No tone to fix in that line.</p>`;
   const syllable = Array.isArray(last.analysis.syllables) ? last.analysis.syllables[correction.syllable_index] : null;
   const score = syllable && !syllable.unsure && Number.isFinite(syllable.score) ? `<span class="talk-correction-score" data-status="${statusForScore(syllable.score)}">${Math.round(syllable.score)}</span>` : "";
-  const heard = correction.detected_tone ? toneLetterSvg(correction.detected_tone, "canonical", "tone-letter talk-letter") : `<span class="talk-chip-none">–</span>`;
+  const heard = correction.detected_tone ? toneLetter(correction.detected_tone, "canonical", "tone-letter talk-letter") : `<span class="talk-chip-none">–</span>`;
   return `<div class="talk-correction" data-kind="fix">
     <span class="talk-correction-syl"><span class="talk-chip-han" lang="zh-Hans">${escapeHtml(correction.hanzi || "")}</span><span class="talk-chip-pinyin" lang="zh-Hans">${escapeHtml(correction.pinyin_spoken || "")}</span></span>
-    <span class="talk-chip-tones" aria-label="aimed for tone ${correction.expected_tone}, heard ${correction.detected_tone ? `tone ${correction.detected_tone}` : "no clear tone"}">${toneLetterSvg(correction.expected_tone, "canonical", "tone-letter talk-letter")}<i>›</i>${heard}</span>
+    <span class="talk-chip-tones" aria-label="aimed for tone ${correction.expected_tone}, heard ${correction.detected_tone ? `tone ${correction.detected_tone}` : "no clear tone"}">${toneLetter(correction.expected_tone, "canonical", "tone-letter talk-letter")}<i>›</i>${heard}</span>
     ${score}
     <span class="talk-correction-note">${escapeHtml(correction.note || "")}</span>
   </div>`;
@@ -748,10 +773,15 @@ function talkDoneMarkup() {
       ${readout(summary.total ? `${summary.matched}/${summary.total}` : "–", "tones matched")}
     </dl>
     <div class="talk-actions">
-      <button class="key" type="button" data-talk-action="exit">leave scene</button>
-      <button class="key key-primary" type="button" data-talk-action="restart" id="talk-restart"><svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg><span>play again</span></button>
+      <button class="key" type="button" data-talk-action="exit">Leave scene</button>
+      <button class="key key-primary" type="button" data-talk-action="restart" id="talk-restart"><svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg><span>Play again</span></button>
     </div>
   </section>`;
+}
+
+function talkPrompt() {
+  if (talkRuntime.mode !== "scenario") return "";
+  return talkCurrentTurn()?.cue || "";
 }
 
 function talkRender({ focus } = {}) {
@@ -772,12 +802,13 @@ function talkRender({ focus } = {}) {
   talkEls.stage.innerHTML = `<header class="talk-head">
     <h2 class="talk-title"><span lang="zh-Hans">${escapeHtml(scenario.title_hanzi)}</span><span class="talk-title-latin">${escapeHtml(scenario.title)}</span></h2>
     <span class="talk-progress">${progress}</span>
-    <button class="key key-small key-ghost" type="button" data-talk-action="exit">exit scene</button>
+    <button class="key key-small key-ghost" type="button" data-talk-action="exit">Leave scene</button>
   </header>
   <p class="talk-setting">${escapeHtml(scenario.setting)}</p>
   ${talkLogMarkup()}
   <div class="talk-turn">${talkNpcMarkup(talkCurrentNpc())}${youPlate}</div>
   ${done ? talkDoneMarkup() : ""}`;
+  if (scopeClosed() && state.scopeMode !== "live") renderScope();
   if (focus) {
     const node = talkEls.stage.querySelector(focus);
     if (node) node.focus({ preventScroll: true });

@@ -48,7 +48,7 @@ function insightsHeatCount(matrix, expected, heard) {
 
 function insightsHeatRow(expected, matrix, totals, tones) {
   const rowTotal = Number(totals[expected]) || tones.reduce((sum, heard) => sum + insightsHeatCount(matrix, expected, heard), 0);
-  const head = `<div class="heat-rowhead" role="rowheader"><span class="visually-hidden">Expected T${expected}</span>${toneLetterSvg(expected)}<span class="heat-rowhead-label" aria-hidden="true">T${expected}</span></div>`;
+  const head = `<div class="heat-rowhead" role="rowheader"><span class="visually-hidden">Expected T${expected}</span>${toneLetter(expected)}<span class="heat-rowhead-label" aria-hidden="true">${fieldName(expected)}</span></div>`;
   const cells = tones.map((heard) => {
     const count = insightsHeatCount(matrix, expected, heard);
     const rate = rowTotal > 0 ? count / rowTotal : 0;
@@ -58,10 +58,10 @@ function insightsHeatRow(expected, matrix, totals, tones) {
     let heat = 0;
     if (count > 0) {
       kind = diagonal ? "hit" : "miss";
-      heat = Math.min(46, Math.round(8 + rate * (diagonal ? 38 : 82)));
+      heat = Math.round(diagonal ? 30 + rate * 70 : 8 + rate * 60);
     }
     const label = `Expected T${expected}, heard as T${heard}: ${count} of ${rowTotal} ${insightsPlural(rowTotal, "take", "takes")}, ${percent} percent`;
-    return `<div class="heat-cell" role="cell" data-kind="${kind}" style="--heat:${heat}%" aria-label="${escapeHtml(label)}"><span aria-hidden="true">${count > 0 ? `${percent}%` : "·"}</span></div>`;
+    return `<div class="heat-cell" role="cell" data-tone="${heard}" data-kind="${kind}" style="--heat:${heat}%" aria-label="${escapeHtml(label)}"><span aria-hidden="true">${count > 0 ? `${percent}%` : "·"}</span></div>`;
   });
   return `<div class="heat-row" role="row">${head}${cells.join("")}</div>`;
 }
@@ -73,7 +73,7 @@ function insightsHeatmapMarkup(confusion) {
   const tones = hasNeutral ? insightsTones : insightsTones.slice(0, 4);
   const hasData = tones.some((expected) => tones.some((heard) => insightsHeatCount(matrix, expected, heard)));
   const columns = tones
-    .map((heard) => `<div class="heat-colhead" role="columnheader"><span class="visually-hidden">Heard as T${heard}</span>${toneLetterSvg(heard)}<span class="heat-rowhead-label" aria-hidden="true">T${heard}</span></div>`)
+    .map((heard) => `<div class="heat-colhead" role="columnheader"><span class="visually-hidden">Heard as T${heard}</span>${toneLetter(heard)}<span class="heat-rowhead-label" aria-hidden="true">${fieldName(heard)}</span></div>`)
     .join("");
   const rows = tones.map((expected) => insightsHeatRow(expected, matrix, totals, tones)).join("");
   const note = hasData ? "" : `<p class="insights-empty">Record a few words to see which tones you mix up.</p>`;
@@ -83,7 +83,7 @@ function insightsHeatmapMarkup(confusion) {
       <div class="heat-row" role="row"><div class="heat-corner" role="columnheader"><span class="visually-hidden">Expected tone</span></div>${columns}</div>
       ${rows}
     </div>
-    <p class="insights-legend">Rows show your target tone. Columns show the tone detected.${hasNeutral ? " T5 is neutral." : ""}</p>
+    <p class="insights-legend">Each row is the tone you aimed for, each column the tone that was heard. Colour on the diagonal is right.</p>
     ${note}
   </section>`;
 }
@@ -129,17 +129,17 @@ function insightsTopMarkup() {
   const legend = insightsPositionLegend(top.position);
   const drillCount = insightsDrillItems(top).length;
   const drill = drillCount
-    ? `<button class="key key-primary" type="button" data-insight="0"><svg class="icon" aria-hidden="true"><use href="#icon-target"/></svg><span>drill these ${drillCount}</span></button>`
+    ? `<button class="key key-primary" type="button" data-insight="0"><svg class="icon" aria-hidden="true"><use href="#icon-target"/></svg><span>Drill these ${drillCount}</span></button>`
     : "";
   const more = insights.slice(1, 3).map((insight, offset) => {
     const count = insightsDrillItems(insight).length;
     const button = count
-      ? `<button class="key key-small key-ghost" type="button" data-insight="${offset + 1}">drill ${count}</button>`
+      ? `<button class="key key-small key-ghost" type="button" data-insight="${offset + 1}">Drill ${count}</button>`
       : "";
     return `<li><span>${escapeHtml(insight.message || "")}</span>${button}</li>`;
   }).join("");
   return `<section class="insights-section" aria-labelledby="insights-top-title">
-    <h3 class="insights-h" id="insights-top-title">top blind spot</h3>
+    <h3 class="insights-h" id="insights-top-title">Top blind spot</h3>
     <p class="insights-top-message">${escapeHtml(top.message || "")}</p>
     ${legend ? `<p class="insights-legend">${escapeHtml(legend)}</p>` : ""}
     ${drill ? `<div class="insights-actions">${drill}</div>` : ""}
@@ -215,7 +215,7 @@ function insightsShowDrift(drift) {
   insightsState.driftDirection = direction;
   els.driftNudge.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#icon-sweep"/></svg>
     <p class="drift-nudge-text">${escapeHtml(insightsDriftMessage(drift))}</p>
-    <button class="key key-small" type="button" data-drift="recalibrate">recalibrate</button>
+    <button class="key key-small" type="button" data-drift="recalibrate">Set my range again</button>
     <button class="key key-icon key-ghost" type="button" data-drift="dismiss" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>`;
   els.driftNudge.hidden = false;
 }

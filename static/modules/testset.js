@@ -237,7 +237,7 @@ async function testsetToggleRecord() {
 
 function testsetOnFrame(reading, session, token) {
   if (token !== testsetState.token || session !== testsetState.session) return;
-  const meter = testsetEls.body.querySelector(".record-key");
+  const meter = testsetEls.body.querySelector(".testset-key");
   const timer = testsetEls.body.querySelector("[data-testset-timer]");
   if (meter) meter.style.setProperty("--level", Math.min(1, (reading.rms || 0) * 7).toFixed(3));
   if (timer) timer.textContent = `${reading.elapsed.toFixed(1)} s`;
@@ -323,7 +323,7 @@ function testsetOverviewMarkup() {
     ${testsetProgressMarkup()}
     ${testsetErrorMarkup()}
     <div class="testset-actions">
-      <button class="key key-primary" type="button" data-testset-action="start" ${ready && !testsetState.loading ? "" : "disabled"}>${label}</button>
+      <button class="key key-primary" type="button" data-testset-action="start" ${ready && !testsetState.loading ? "" : "disabled"}><span>${label}</span></button>
       ${exportable}
     </div>`;
 }
@@ -333,26 +333,20 @@ function testsetCompleteMarkup() {
     ${testsetProgressMarkup()}
     <div class="testset-actions">
       <a class="key key-primary" href="/api/testset/export" download><span>export zip</span></a>
-      <button class="key" type="button" data-testset-action="overview">back</button>
+      <button class="key" type="button" data-testset-action="overview"><span>back</span></button>
     </div>`;
 }
 
 function testsetRecordMarkup(phase) {
   const recording = phase === "recording";
   const busy = phase === "opening" || phase === "saving";
-  const hint = { ready: "tap to record", opening: "opening the microphone", recording: "tap to stop", review: "tap to record again", saving: "saving" }[phase];
+  const hint = { ready: "", opening: "opening the microphone", recording: "listening", review: "", saving: "saving" }[phase];
   return `<div class="testset-record">
-    <button class="record-key" type="button" data-testset-action="record" aria-pressed="${recording}" ${busy ? "disabled" : ""} aria-label="${recording ? "Stop recording" : "Record"}">
-      <span class="record-ring" aria-hidden="true"></span>
-      <span class="record-face" aria-hidden="true">
-        <svg class="icon icon-mic"><use href="#icon-mic"/></svg>
-        <svg class="icon icon-stop"><use href="#icon-stop"/></svg>
-      </span>
+    <button class="key ${phase === "review" ? "" : "key-primary "}testset-key" type="button" data-testset-action="record" data-recording="${recording}" ${busy ? "disabled" : ""}>
+      <svg class="icon" aria-hidden="true"><use href="#icon-${recording ? "stop" : "mic"}"/></svg>
+      <span>${recording ? "stop" : phase === "review" ? "record again" : "record"}</span>
     </button>
-    <div class="record-readout">
-      <span class="record-timer" data-testset-timer aria-hidden="true">0.0 s</span>
-      <span class="record-status">${hint}</span>
-    </div>
+    <p class="testset-readout"><span data-testset-timer aria-hidden="true">0.0 s</span><span class="testset-status">${hint}</span></p>
   </div>`;
 }
 
@@ -378,12 +372,12 @@ function testsetPromptMarkup() {
   const review = reviewing
     ? `${testsetRatingMarkup()}
        <div class="testset-actions">
-         <button class="key key-primary" type="button" data-testset-action="save" ${testsetState.rating && phase !== "saving" ? "" : "disabled"}>save and next</button>
+         <button class="key key-primary" type="button" data-testset-action="save" ${testsetState.rating && phase !== "saving" ? "" : "disabled"}><span>save and next</span></button>
        </div>`
     : "";
   return `<div class="testset-step">
       <span class="testset-count"><span class="testset-count-number">${prompt.index}</span> of ${testsetTotal()}</span>
-      <button class="key key-small key-ghost" type="button" data-testset-action="overview">overview</button>
+      <button class="key key-small key-ghost" type="button" data-testset-action="overview"><span>overview</span></button>
     </div>
     ${testsetProgressMarkup()}
     <div class="testset-plate">
